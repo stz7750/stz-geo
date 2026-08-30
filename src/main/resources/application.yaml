@@ -1,0 +1,18 @@
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+  datasource:
+    username: stz
+    password: ${SPRING_DATASOURCE_PASSWORD}
+    url: jdbc:postgresql://localhost:15432/gis
+    driver-class-name: org.postgresql.Driver
+  application:
+    name: stz-geo
+  batch:
+    jdbc:
+      initialize-schema: always
+
+logging:
+  level: info
