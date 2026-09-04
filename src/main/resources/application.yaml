@@ -6,7 +6,7 @@ spring:
   datasource:
     username: stz
     password: ${SPRING_DATASOURCE_PASSWORD}
-    url: jdbc:postgresql://localhost:15432/gis
+    url: jdbc:postgresql://localhost:5432/gis
     driver-class-name: org.postgresql.Driver
   application:
     name: stz-geo
@@ -15,4 +15,20 @@ spring:
       initialize-schema: always
 
 logging:
-  level: info
+  level:
+    root: info
+
+
+springdoc:
+  paths-to-match: /geo/**
+  packages-to-scan: it.tic.stz.geo.web
+  swagger-ui:
+    path: /swagger-ui.html
+    tags-sorter: alpha
+    operations-sorter: alpha
+    doc-expansion: none
+    filter: true
+    display-request-duration: true
+    syntax-highlight:
+      activated: true
+      theme: nord
