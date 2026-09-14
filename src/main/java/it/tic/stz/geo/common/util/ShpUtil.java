@@ -117,6 +117,7 @@ public class ShpUtil {
         Geometry geometry = (Geometry) record.shape();
         
         row.put("geom", geometry);
+        row.put("GEOM_WKT", geometry.toText());
     
         return row;
     }

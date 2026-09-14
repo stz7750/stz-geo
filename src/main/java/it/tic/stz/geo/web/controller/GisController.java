@@ -18,10 +18,22 @@ package it.tic.stz.geo.web.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import it.tic.stz.geo.batch.config.GeoConfig;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.batch.core.job.Job;
+import org.springframework.batch.core.job.JobExecution;
+import org.springframework.batch.core.job.parameters.InvalidJobParametersException;
+import org.springframework.batch.core.job.parameters.JobParameters;
+import org.springframework.batch.core.job.parameters.JobParametersBuilder;
+import org.springframework.batch.core.launch.JobExecutionAlreadyRunningException;
+import org.springframework.batch.core.launch.JobInstanceAlreadyCompleteException;
+import org.springframework.batch.core.launch.JobOperator;
+import org.springframework.batch.core.launch.JobRestartException;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.web.bind.annotation.*;
+
+import java.io.Serializable;
+import java.util.Map;
 
 @RestController
 @Slf4j
@@ -30,10 +42,28 @@ import org.springframework.web.bind.annotation.RestController;
 public class GisController {
     
     
+    private final JobOperator jobOperator;
+    private final Job geoJob;
+    
+    public GisController(JobOperator jobOperator, @Qualifier("geoJob") Job geoJob) {
+        this.jobOperator = jobOperator;
+        this.geoJob = geoJob;
+    }
     
     @Operation(summary = "서버 상태 값 체크", description = "클라이언트 측에서 서버 상태 값을 확인하는 API")
     @GetMapping("status")
     public String getServerStatus() {
         return "Welcome My Service";
+    }
+    
+    @Operation(summary = "shp 리더", description = "신규 파일을 디비로 삽입")
+    @PostMapping("/update")
+    public Long geoBatchRun(@RequestBody Map<String, Object> params) throws JobInstanceAlreadyCompleteException, InvalidJobParametersException, JobExecutionAlreadyRunningException, JobRestartException {
+        String filePath = (String) params.get("filePath");
+        JobParameters jp = new JobParametersBuilder()
+                .addString("filePath",filePath)
+                .toJobParameters();
+        JobExecution start = jobOperator.start(geoJob, jp);
+        return start.getId();
     }
 }

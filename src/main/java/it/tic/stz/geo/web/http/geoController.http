@@ -1,0 +1,13 @@
+@host = http://localhost:18080
+@filePath = /Users/stz/Downloads/AL_D010_11_20260809/AL_D010_11_20260809.shp
+
+### 서버 상태 확인
+GET {{host}}/geo/status
+
+### SHP 배치 적재 실행
+POST {{host}}/geo/update
+Content-Type: application/json
+
+{
+  "filePath": "{{filePath}}"
+}

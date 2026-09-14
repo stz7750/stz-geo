@@ -6,7 +6,7 @@ spring:
   datasource:
     username: stz
     password: ${SPRING_DATASOURCE_PASSWORD}
-    url: jdbc:postgresql://localhost:5432/gis
+    url: jdbc:postgresql://localhost:25432/gis
     driver-class-name: org.postgresql.Driver
   application:
     name: stz-geo

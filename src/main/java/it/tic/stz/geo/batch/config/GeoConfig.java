@@ -17,17 +17,17 @@
 package it.tic.stz.geo.batch.config;
 
 
+import it.tic.stz.geo.batch.config.processor.GeoItemProcessor;
 import it.tic.stz.geo.batch.config.reader.GeoItemReader;
-import it.tic.stz.geo.batch.domain.Geo;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.hibernate.annotations.ConcreteProxy;
 import org.springframework.batch.core.configuration.annotation.StepScope;
 import org.springframework.batch.core.job.Job;
 import org.springframework.batch.core.job.builder.JobBuilder;
 import org.springframework.batch.core.repository.JobRepository;
 import org.springframework.batch.core.step.Step;
 import org.springframework.batch.core.step.builder.StepBuilder;
+import org.springframework.batch.infrastructure.item.database.JdbcBatchItemWriter;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -56,14 +56,19 @@ public class GeoConfig {
     } 
     
     @Bean(name = GEO_STEP)
-    @StepScope
-    public Step geoStep(@Value("#{jobParameters['filePath']}") String filePath) {
+    public Step geoStep(GeoItemReader geoItemReader, @Qualifier("itemWriter")JdbcBatchItemWriter<Map<String, Object>> itemWriter) {
         return new StepBuilder(GEO_STEP, jobRepository)
-                .<Map<String, Object> , Geo>chunk(3000)
+                .<Map<String, Object> , Map<String, Object>>chunk(3000)
                 .transactionManager(tx)
-                .reader(new GeoItemReader(filePath))
-                .processor(null)
-                .writer(null)
+                .reader(geoItemReader)
+                .processor(new GeoItemProcessor())
+                .writer(itemWriter)
                 .build();
+    }
+    
+    @Bean
+    @StepScope
+    public GeoItemReader geoItemReader(@Value("#{jobParameters['filePath']}") String filePath) {
+        return new GeoItemReader(filePath);
     }
 }
