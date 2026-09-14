@@ -58,7 +58,7 @@ public class ReadShp {
         }
         
         // 도형 + 속성 나란히 읽기
-        /*while (r.hasNext() && d.hasNext()) {
+        while (r.hasNext() && d.hasNext()) {
             Record record = r.nextRecord();
             Object[] attrs = d.readEntry();   // 이 행의 속성값들
         
@@ -70,7 +70,7 @@ public class ReadShp {
             log.info("지번 : {}", attrs[4]);           // A5
             log.info("X : {}, Y : {}", centroid.getX(), centroid.getY());
             log.info("----------");
-        }*/
+        }
         
         d.close();
         r.close();

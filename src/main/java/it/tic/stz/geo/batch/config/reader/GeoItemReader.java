@@ -17,12 +17,31 @@
 package it.tic.stz.geo.batch.config.reader;
 
 import it.tic.stz.geo.batch.domain.Geo;
+import it.tic.stz.geo.common.util.ShpUtil;
+import org.geotools.data.shapefile.shp.ShapefileReader.Record;
+import lombok.RequiredArgsConstructor;
+import org.geotools.data.shapefile.dbf.DbaseFileReader;
+import org.geotools.data.shapefile.files.ShpFiles;
+import org.geotools.data.shapefile.shp.ShapefileReader;
 import org.jspecify.annotations.Nullable;
+import org.locationtech.jts.geom.GeometryFactory;
 import org.springframework.batch.infrastructure.item.ExecutionContext;
 import org.springframework.batch.infrastructure.item.ItemStreamException;
 import org.springframework.batch.infrastructure.item.ItemStreamReader;
+import org.springframework.stereotype.Component;
 
-public class GeoItemReader implements ItemStreamReader<Geo> {
+import java.io.IOException;
+import java.util.Map;
+
+
+@Component("GeoItemReader")
+@RequiredArgsConstructor
+public class GeoItemReader implements ItemStreamReader<Map<String, Object>> {
+    
+    private final String filePath;
+    private ShapefileReader shapefileReader;
+    private DbaseFileReader dbaseFileReader;
+    
     @Override
     public void open(ExecutionContext executionContext) throws ItemStreamException {
         ItemStreamReader.super.open(executionContext);
@@ -35,11 +54,38 @@ public class GeoItemReader implements ItemStreamReader<Geo> {
 
     @Override
     public void close() throws ItemStreamException {
-        ItemStreamReader.super.close();
+        if(shapefileReader != null) {
+            try {
+                shapefileReader.close();
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
+        }
+        
+        if(dbaseFileReader != null) {
+            try {
+                dbaseFileReader.close();
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
+        }
     }
 
     @Override
-    public @Nullable Geo read() throws Exception {
-        return null;
+    public @Nullable Map<String, Object> read() throws Exception {
+        ShpFiles convert = ShpUtil.convert(filePath);
+        GeometryFactory geometryFactory = new GeometryFactory();
+        this.shapefileReader = ShpUtil.shpReader(convert, true, false, geometryFactory);
+        this.dbaseFileReader = ShpUtil.dbfReader(convert, false, "");
+
+        if (!shapefileReader.hasNext() || !dbaseFileReader.hasNext()) {
+            return null;
+        }
+
+        shapefileReader.nextRecord();
+        Object[] attrs = dbaseFileReader.readEntry();
+        Record record = shapefileReader.nextRecord();
+
+        return ShpUtil.convertOne(record, attrs, dbaseFileReader.getHeader());
     }
 }
