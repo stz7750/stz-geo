@@ -16,8 +16,10 @@
  */
 package it.tic.stz.geo.web.controller;
 
+import io.swagger.v3.oas.annotations.OpenAPIDefinition;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.info.Info;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import it.tic.stz.geo.batch.config.GeoConfig;
 import it.tic.stz.geo.batch.domain.Sido;
@@ -36,7 +38,10 @@ import org.springframework.web.bind.annotation.*;
 
 import java.io.Serializable;
 import java.util.Map;
-
+@OpenAPIDefinition(
+        info = @Info(title = "GEO API 명세서",
+                description = "API 명세서",
+                version = "v1"))
 @RestController
 @Slf4j
 @RequestMapping("/geo")
