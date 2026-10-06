@@ -1,13 +1,20 @@
-@host = http://localhost:18080
+@host = http://localhost:8080
+@executionId = 7
 @filePath = /Users/stz/Downloads/AL_D010_11_20260809/AL_D010_11_20260809.shp
 
 ### 서버 상태 확인
 GET {{host}}/geo/status
 
-### SHP 배치 적재 실행
+### 시도별 SHP 파일 적재
 POST {{host}}/geo/update
 Content-Type: application/json
 
 {
-  "filePath": "{{filePath}}"
+  "baseDirectory": "/Volumes/Public",
+  "requestDate": "20260909"
 }
+
+### 배치 중단 요청 (202는 접수이며, 실제 종료 상태는 DB에서 확인)
+# executionId는 JobInstance ID가 아닌 현재 JobExecution ID로 지정합니다.
+POST {{host}}/geo/jobs/{{executionId}}/stop
+Accept: application/json

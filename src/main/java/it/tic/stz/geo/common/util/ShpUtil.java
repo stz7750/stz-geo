@@ -1,19 +1,3 @@
-/**
- * ═════════════════════════════════════════════════════════════
- * 📄 FILE     : null.java
- * 📁 PACKAGE  : stz-geo-it.tic.stz.geo.common.util
- * 👤 AUTHOR   : stz
- * 🕒 CREATED  : 26. 9. 14.
- * ═════════════════════════════════════════════════════════════
- * ═════════════════════════════════════════════════════════════
- * 📝 DESCRIPTION
- * -
- * ═════════════════════════════════════════════════════════════
- * ═════════════════════════════════════════════════════════════
- * 🔄 CHANGE LOG
- * - DATE : 2026/09/14 | Author : stz | 최초 생성
- * ═════════════════════════════════════════════════════════════
- */
 package it.tic.stz.geo.common.util;
 
 import org.geotools.api.data.DataStoreFinder;
@@ -25,6 +9,7 @@ import org.geotools.data.shapefile.ShapefileDataStoreFactory;
 import org.geotools.data.shapefile.dbf.DbaseFileHeader;
 import org.geotools.data.shapefile.dbf.DbaseFileReader;
 import org.geotools.data.shapefile.files.ShpFiles;
+import org.geotools.data.shapefile.files.ShpFileType;
 import org.geotools.data.shapefile.shp.ShapefileReader;
 import org.geotools.referencing.CRS;
 import org.locationtech.jts.geom.Geometry;
@@ -33,12 +18,17 @@ import org.locationtech.jts.geom.Point;
 import org.springframework.util.StringUtils;
 
 import java.io.File;
+import java.io.BufferedInputStream;
 import java.io.IOException;
 import java.io.Serializable;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.RecordComponent;
 import java.net.MalformedURLException;
 import java.net.URL;
+import java.nio.channels.Channels;
+import java.nio.channels.FileChannel;
+import org.geotools.data.shapefile.files.FileReader;
+import java.nio.channels.ReadableByteChannel;
 import java.nio.charset.Charset;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -60,6 +50,62 @@ public class ShpUtil {
     public static DbaseFileReader dbfReader(ShpFiles dbf, boolean mappedBuffer, String charsetNm) throws IOException{
         Charset charset = Charset.forName(charsetNm.isEmpty() ? ENCODING : charsetNm);
         return new DbaseFileReader(dbf, mappedBuffer, charset);
+    }
+
+    public static ShapefileReader bufferedShpReader(
+            ShpFiles files, boolean strict, GeometryFactory geometryFactory, int bufferSize)
+            throws IOException {
+        if (bufferSize <= 0) {
+            throw new IllegalArgumentException("bufferSize must be positive");
+        }
+        ShpFiles bufferedFiles = new ShpFiles(files.get(ShpFileType.SHP), true) {
+            @Override
+            public ReadableByteChannel getReadChannel(ShpFileType type, FileReader requestor)
+                    throws IOException {
+                if (type != ShpFileType.SHP) {
+                    return files.getReadChannel(type, requestor);
+                }
+                ReadableByteChannel channel = files.getReadChannel(type, requestor);
+                try {
+                    if (channel instanceof FileChannel fileChannel) {
+                        return new BufferedReadFileChannel(fileChannel, bufferSize);
+                    }
+                    return Channels.newChannel(new BufferedInputStream(
+                            Channels.newInputStream(channel), bufferSize));
+                } catch (IOException | RuntimeException | Error e) {
+                    try {
+                        channel.close();
+                    } catch (IOException closeError) {
+                        e.addSuppressed(closeError);
+                    }
+                    throw e;
+                }
+            }
+        };
+        return new ShapefileReader(bufferedFiles, strict, false, geometryFactory);
+    }
+
+    public static DbaseFileReader bufferedDbfReader(
+            ShpFiles files, String charsetNm, int bufferSize) throws IOException {
+        if (bufferSize <= 0) {
+            throw new IllegalArgumentException("bufferSize must be positive");
+        }
+        Charset charset = Charset.forName(
+                StringUtils.hasText(charsetNm) ? charsetNm : ENCODING);
+        BufferedInputStream input = new BufferedInputStream(
+                files.getInputStream(ShpFileType.DBF, () -> "ShpUtil.bufferedDbfReader"),
+                bufferSize);
+        ReadableByteChannel channel = Channels.newChannel(input);
+        try {
+            return new DbaseFileReader(channel, false, charset);
+        } catch (IOException | RuntimeException e) {
+            try {
+                channel.close();
+            } catch (IOException closeError) {
+                e.addSuppressed(closeError);
+            }
+            throw e;
+        }
     }
     
     public static Integer getEpsgCode(CoordinateReferenceSystem shape) throws FactoryException {
@@ -117,7 +163,8 @@ public class ShpUtil {
         Geometry geometry = (Geometry) record.shape();
         
         row.put("geom", geometry);
-        row.put("GEOM_WKT", geometry.toText());
+        // SHP의 Null Shape도 속성 행을 보존합니다.
+        row.put("GEOM_WKT", geometry == null ? null : geometry.toText());
     
         return row;
     }
@@ -133,7 +180,7 @@ public class ShpUtil {
 
         while (shapefileReader.hasNext() && dbaseFileReader.hasNext()) {
             ShapefileReader.Record record = shapefileReader.nextRecord();
-            Object[] attrs = dbaseFileReader.readEntry();   // 이 행의 속성값들
+            Object[] attrs = dbaseFileReader.readEntry();
         
             Geometry shape = (Geometry) record.shape();
             Point centroid = shape.getCentroid();

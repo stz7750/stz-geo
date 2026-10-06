@@ -19,6 +19,10 @@ package it.tic.stz.geo.batch.config;
 
 import it.tic.stz.geo.batch.config.processor.GeoItemProcessor;
 import it.tic.stz.geo.batch.config.reader.GeoItemReader;
+import it.tic.stz.geo.batch.listener.TargetDirectoryContextListener;
+import it.tic.stz.geo.batch.listener.TargetFileListener;
+import it.tic.stz.geo.batch.partitioner.SidoPartitioner;
+import it.tic.stz.geo.batch.validator.ParametersValidator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.batch.core.configuration.annotation.StepScope;
@@ -32,8 +36,10 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.transaction.PlatformTransactionManager;
 
+import javax.sql.DataSource;
 import java.util.Map;
 
 
@@ -44,31 +50,83 @@ public class GeoConfig {
     
     private final JobRepository jobRepository;
     private final PlatformTransactionManager tx;
+    private final TargetDirectoryContextListener targetDirectoryContextListener;
+    private final ParametersValidator parametersValidator;
     
     private static final String GEO_JOB = "geoJob";
-    private static final String GEO_STEP = "geoStep";
+    private static final String GEO_MASTER_STEP = "geoMasterStep";
+    private static final String GEO_SLAVE_STEP = "geoSlaveStep";
+    
+    
+    
+    
+    @Bean
+    public ThreadPoolTaskExecutor geoPartitionExecutor() {
+        ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
+        executor.setCorePoolSize(4);
+        executor.setMaxPoolSize(4);
+        executor.setThreadNamePrefix("geo-partition-");
+        return executor;
+    }
+    
+    @Bean
+    @StepScope
+    public SidoPartitioner sidoPartitioner(
+            DataSource dataSource,
+            @Value("#{jobExecutionContext['targetDirectory']}")
+            String targetDirectory,
+            @Value("#{jobParameters['requestDate']}")
+            String requestDate
+    ) {
+        SidoPartitioner partitioner =
+                new SidoPartitioner(targetDirectory, requestDate);
+    
+        partitioner.setDataSource(dataSource);
+        return partitioner;
+    }
     
     @Bean(name = GEO_JOB)
-    public Job geoJob(Step geoStep) {
+    public Job geoJob(@Qualifier(GEO_MASTER_STEP) Step geoMasterStep) {
         return new JobBuilder(GEO_JOB, jobRepository)
-                .start(geoStep)
+                .validator(parametersValidator)
+                .listener(targetDirectoryContextListener)
+                .start(geoMasterStep)
                 .build();
     } 
     
-    @Bean(name = GEO_STEP)
-    public Step geoStep(GeoItemReader geoItemReader, @Qualifier("itemWriter")JdbcBatchItemWriter<Map<String, Object>> itemWriter) {
-        return new StepBuilder(GEO_STEP, jobRepository)
+    @Bean(name = GEO_MASTER_STEP)
+    public Step geoMasterStep(
+        @Qualifier(GEO_SLAVE_STEP) Step geoSlaveStep, @Qualifier("geoPartitionExecutor") ThreadPoolTaskExecutor geoPartitionExecutor, SidoPartitioner sidoPartitioner) {
+        return new StepBuilder(GEO_MASTER_STEP, jobRepository)
+                .partitioner(GEO_SLAVE_STEP, sidoPartitioner)
+                .step(geoSlaveStep)
+                .gridSize(4)
+                .taskExecutor(geoPartitionExecutor)
+                .build();
+    }
+    
+    @Bean(name = GEO_SLAVE_STEP)
+    public Step geoSlaveStep(GeoItemReader geoItemReader, @Qualifier("itemWriter")JdbcBatchItemWriter<Map<String, Object>> itemWriter,
+                             TargetFileListener targetFileListener) {
+        return new StepBuilder(GEO_SLAVE_STEP, jobRepository)
                 .<Map<String, Object> , Map<String, Object>>chunk(3000)
                 .transactionManager(tx)
                 .reader(geoItemReader)
                 .processor(new GeoItemProcessor())
                 .writer(itemWriter)
+                .listener(targetFileListener)
                 .build();
+    }
+
+    @Bean
+    @StepScope
+    public TargetFileListener targetFileListener() {
+        return new TargetFileListener();
     }
     
     @Bean
     @StepScope
-    public GeoItemReader geoItemReader(@Value("#{jobParameters['filePath']}") String filePath) {
+    public GeoItemReader geoItemReader(@Value("#{stepExecutionContext['filePath']}") String filePath) {
         return new GeoItemReader(filePath);
     }
 }

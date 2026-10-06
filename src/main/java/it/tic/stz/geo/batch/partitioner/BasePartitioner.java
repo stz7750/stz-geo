@@ -26,20 +26,15 @@ import java.util.Map;
 
 public abstract class BasePartitioner implements Partitioner {
     
-    private JdbcOperations jdbcTemplate;
-    private String table;
-    private String column;
+    private JdbcTemplate jdbcTemplate;
     
-    public void setTable(String table) {
-        this.table = table;
-    }
-    
-    public void setColumn(String column) {
-        this.column = column;
-    }
     
     public void setDataSource(DataSource dataSource) {
         jdbcTemplate = new JdbcTemplate(dataSource);
+    }
+    
+    public JdbcTemplate getJdbcTemplate() {
+        return this.jdbcTemplate;
     }
     
     @Override
