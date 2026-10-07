@@ -1,3 +1,14 @@
+server:
+  port: 7750
+  
+database:
+  type: postgresql
+  host: localhost
+  port : 25432
+  name : gis
+
+
+
 spring:
   jpa:
     hibernate:
@@ -6,7 +17,7 @@ spring:
   datasource:
     username: stz
     password: ${SPRING_DATASOURCE_PASSWORD}
-    url: jdbc:postgresql://localhost:25432/gis
+    url: ${SPRING_DATASOURCE_URL:jdbc:${database.type}://${database.host}:${database.port}/${database.name}}
     driver-class-name: org.postgresql.Driver
   application:
     name: stz-geo

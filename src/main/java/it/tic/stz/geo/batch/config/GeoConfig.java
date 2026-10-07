@@ -17,6 +17,7 @@
 package it.tic.stz.geo.batch.config;
 
 
+import it.tic.stz.geo.batch.history.BatchHistoryListener;
 import it.tic.stz.geo.batch.config.processor.GeoItemProcessor;
 import it.tic.stz.geo.batch.config.reader.GeoItemReader;
 import it.tic.stz.geo.batch.listener.TargetDirectoryContextListener;
@@ -86,18 +87,20 @@ public class GeoConfig {
     }
     
     @Bean(name = GEO_JOB)
-    public Job geoJob(@Qualifier(GEO_MASTER_STEP) Step geoMasterStep) {
+    public Job geoJob(@Qualifier(GEO_MASTER_STEP) Step geoMasterStep, BatchHistoryListener history) {
         return new JobBuilder(GEO_JOB, jobRepository)
                 .validator(parametersValidator)
                 .listener(targetDirectoryContextListener)
+                .listener(history)
                 .start(geoMasterStep)
                 .build();
     } 
     
     @Bean(name = GEO_MASTER_STEP)
     public Step geoMasterStep(
-        @Qualifier(GEO_SLAVE_STEP) Step geoSlaveStep, @Qualifier("geoPartitionExecutor") ThreadPoolTaskExecutor geoPartitionExecutor, SidoPartitioner sidoPartitioner) {
+        @Qualifier(GEO_SLAVE_STEP) Step geoSlaveStep, @Qualifier("geoPartitionExecutor") ThreadPoolTaskExecutor geoPartitionExecutor, SidoPartitioner sidoPartitioner, BatchHistoryListener history) {
         return new StepBuilder(GEO_MASTER_STEP, jobRepository)
+                .listener(history)
                 .partitioner(GEO_SLAVE_STEP, sidoPartitioner)
                 .step(geoSlaveStep)
                 .gridSize(4)
@@ -107,7 +110,7 @@ public class GeoConfig {
     
     @Bean(name = GEO_SLAVE_STEP)
     public Step geoSlaveStep(GeoItemReader geoItemReader, @Qualifier("itemWriter")JdbcBatchItemWriter<Map<String, Object>> itemWriter,
-                             TargetFileListener targetFileListener) {
+                             TargetFileListener targetFileListener, BatchHistoryListener history) {
         return new StepBuilder(GEO_SLAVE_STEP, jobRepository)
                 .<Map<String, Object> , Map<String, Object>>chunk(3000)
                 .transactionManager(tx)
@@ -115,6 +118,7 @@ public class GeoConfig {
                 .processor(new GeoItemProcessor())
                 .writer(itemWriter)
                 .listener(targetFileListener)
+                .listener(history)
                 .build();
     }
 

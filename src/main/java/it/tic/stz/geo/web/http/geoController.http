@@ -18,3 +18,45 @@ Content-Type: application/json
 # executionId는 JobInstance ID가 아닌 현재 JobExecution ID로 지정합니다.
 POST {{host}}/geo/jobs/{{executionId}}/stop
 Accept: application/json
+
+###
+POST http://127.0.0.1:7750/geo/legal/import
+Content-Type: application/json
+
+{
+  "directoryPath": "/Users/stz/Downloads/주소/202609_주소DB_전체분",
+  "fileType": "ADDRESS",
+  "filePattern": "주소_*.txt"
+}
+
+###
+POST http://127.0.0.1:7750/geo/legal/import
+Content-Type: application/json
+
+{
+  "directoryPath": "/Users/stz/Downloads/주소/202609_주소DB_전체분",
+  "fileType": "ROAD_CODE",
+  "filePattern": "개선_도로명코드_*.txt"
+}
+
+
+###
+POST http://127.0.0.1:7750/geo/legal/import
+Content-Type: application/json
+
+{
+  "directoryPath": "/Users/stz/Downloads/주소/202609_주소DB_전체분",
+  "fileType": "ADDRESS_JIBUN",
+  "filePattern": "지번_*.txt"
+}
+
+
+###
+POST http://127.0.0.1:7750/geo/legal/import
+Content-Type: application/json
+
+{
+  "directoryPath": "/Users/stz/Downloads/주소/202609_상세주소DB_전체분",
+  "fileType": "ADDRESS_DETAIL",
+  "filePattern": "adrdc_*.txt"
+}

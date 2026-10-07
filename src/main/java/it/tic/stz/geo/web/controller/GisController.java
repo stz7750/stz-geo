@@ -22,7 +22,9 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.info.Info;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import it.tic.stz.geo.batch.config.GeoConfig;
+import it.tic.stz.geo.batch.config.reader.FlatFileResources;
 import it.tic.stz.geo.batch.domain.Sido;
+import it.tic.stz.geo.common.FlatFileType;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.batch.core.job.Job;
 import org.springframework.batch.core.job.JobExecution;
@@ -35,7 +37,9 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
+import java.io.IOException;
 import java.io.Serializable;
 import java.util.Map;
 @OpenAPIDefinition(
@@ -80,12 +84,48 @@ public class GisController {
         return start.getId();
     }
     
-    @Operation(summary = "법정동 및 시군구 코드", description = "gis 관련 마스터 정보 파일을 디비로 읽는 API")
+    @Operation(summary = "코드 데이터 및 메타 데이터", description = "gis 관련 마스터 정보 파일을 디비로 읽는 API")
     @PostMapping("/legal/import")
-    public Long legalBatchRun(@Parameter(name = "filePath", description = "/Volumes/Public/20260909" , required = true)@RequestBody String filePath) throws JobInstanceAlreadyCompleteException, InvalidJobParametersException, JobExecutionAlreadyRunningException, JobRestartException {
-        JobParameters jp = new JobParametersBuilder()
-                .addString("filePath", filePath)
-                .toJobParameters();
+    public Long legalBatchRun(@RequestBody Map<String, String> params) throws JobInstanceAlreadyCompleteException, InvalidJobParametersException, JobExecutionAlreadyRunningException, JobRestartException {
+        String filePath = params.get("filePath");
+        String fileType = params.get("fileType");
+        if (fileType == null || fileType.isBlank()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "fileType은 필수입니다.");
+        }
+        FlatFileType type = null;
+        try {
+            type = FlatFileType.valueOf(fileType);
+        } catch (IllegalArgumentException e) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "지원하지 않는 fileType입니다.", e);
+        }
+        String directoryPath = params.get("directoryPath");
+        String filePattern = params.get("filePattern");
+        try {
+            FlatFileResources.resolve(
+                    filePath, directoryPath, filePattern, type);
+            if (type == FlatFileType.ADDRESS) {
+                it.tic.stz.geo.batch.config.AddressExtraConfig.extraResources(filePath, directoryPath);
+            }
+        } catch (IOException | IllegalArgumentException e) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, e.getMessage(), e);
+        }
+        JobParametersBuilder builder = new JobParametersBuilder()
+                .addString("fileType", type.name());
+        if (filePath != null && !filePath.isBlank()) {
+            builder.addString("filePath", filePath);
+        } else {
+            builder.addString("directoryPath", directoryPath)
+                    .addString("filePattern", filePattern == null || filePattern.isBlank()
+                            ? type.filePattern() : filePattern);
+        }
+        String requestId = params.get("requestId");
+        if (requestId != null && !requestId.isBlank()) {
+            builder.addString("requestId", requestId);
+        }
+        JobParameters jp = builder.toJobParameters();
         JobExecution start = jobOperator.start(flatfileJob, jp);
         return start.getId();
     }
