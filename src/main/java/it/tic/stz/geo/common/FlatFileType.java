@@ -24,12 +24,6 @@ public enum FlatFileType {
     SIDO("CP949", "\t", 1, List.of(
             "sidoCd", "sidoNm", "useYn"
     )),
-    ROAD_CODE("CP949", "|", 0, List.of(
-            "roadCode", "roadNameKo", "roadNameEn", "emdSeq",
-            "sidoNameKo", "sidoNameEn", "sigunguNameKo", "sigunguNameEn",
-            "emdNameKo", "emdNameEn", "emdType", "emdCode", "useCode",
-            "changeReasonCode", "changeHistory", "announcedDate", "abolishedDate"
-    )),
     ADDRESS("CP949", "|", 0, List.of(
             "addressId", "roadCode", "emdSeq", "levelCode",
             "buildingMainNo", "buildingSubNo", "postalCode",
@@ -63,7 +57,6 @@ public enum FlatFileType {
     public String filePattern() {
         return switch (this) {
             case SIDO -> "*.txt";
-            case ROAD_CODE -> "개선_도로명코드_*.txt";
             case ADDRESS -> "주소_*.txt";
             case ADDRESS_JIBUN -> "지번_*.txt";
             case ADDRESS_DETAIL -> "adrdc_*.txt";
@@ -96,3 +89,4 @@ public enum FlatFileType {
                 .toList();
     }
 }
+

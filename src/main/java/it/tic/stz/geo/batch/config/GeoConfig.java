@@ -17,13 +17,14 @@
 package it.tic.stz.geo.batch.config;
 
 
-import it.tic.stz.geo.batch.history.BatchHistoryListener;
 import it.tic.stz.geo.batch.config.processor.GeoItemProcessor;
 import it.tic.stz.geo.batch.config.reader.GeoItemReader;
+import it.tic.stz.geo.batch.exception.SkipException;
 import it.tic.stz.geo.batch.listener.TargetDirectoryContextListener;
 import it.tic.stz.geo.batch.listener.TargetFileListener;
 import it.tic.stz.geo.batch.partitioner.SidoPartitioner;
 import it.tic.stz.geo.batch.validator.ParametersValidator;
+import it.tic.stz.geo.common.util.StzMap;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.batch.core.configuration.annotation.StepScope;
@@ -87,20 +88,18 @@ public class GeoConfig {
     }
     
     @Bean(name = GEO_JOB)
-    public Job geoJob(@Qualifier(GEO_MASTER_STEP) Step geoMasterStep, BatchHistoryListener history) {
+    public Job geoJob(@Qualifier(GEO_MASTER_STEP) Step geoMasterStep) {
         return new JobBuilder(GEO_JOB, jobRepository)
                 .validator(parametersValidator)
                 .listener(targetDirectoryContextListener)
-                .listener(history)
                 .start(geoMasterStep)
                 .build();
     } 
     
     @Bean(name = GEO_MASTER_STEP)
     public Step geoMasterStep(
-        @Qualifier(GEO_SLAVE_STEP) Step geoSlaveStep, @Qualifier("geoPartitionExecutor") ThreadPoolTaskExecutor geoPartitionExecutor, SidoPartitioner sidoPartitioner, BatchHistoryListener history) {
+        @Qualifier(GEO_SLAVE_STEP) Step geoSlaveStep, @Qualifier("geoPartitionExecutor") ThreadPoolTaskExecutor geoPartitionExecutor, SidoPartitioner sidoPartitioner) {
         return new StepBuilder(GEO_MASTER_STEP, jobRepository)
-                .listener(history)
                 .partitioner(GEO_SLAVE_STEP, sidoPartitioner)
                 .step(geoSlaveStep)
                 .gridSize(4)
@@ -109,16 +108,17 @@ public class GeoConfig {
     }
     
     @Bean(name = GEO_SLAVE_STEP)
-    public Step geoSlaveStep(GeoItemReader geoItemReader, @Qualifier("itemWriter")JdbcBatchItemWriter<Map<String, Object>> itemWriter,
-                             TargetFileListener targetFileListener, BatchHistoryListener history) {
+    public Step geoSlaveStep(GeoItemReader geoItemReader, @Qualifier("itemWriter")JdbcBatchItemWriter<StzMap> itemWriter,
+                             TargetFileListener targetFileListener) {
         return new StepBuilder(GEO_SLAVE_STEP, jobRepository)
-                .<Map<String, Object> , Map<String, Object>>chunk(3000)
+                .<StzMap, StzMap>chunk(3000)
                 .transactionManager(tx)
+                .listener(targetFileListener)
                 .reader(geoItemReader)
                 .processor(new GeoItemProcessor())
                 .writer(itemWriter)
-                .listener(targetFileListener)
-                .listener(history)
+                .faultTolerant()
+                .skip(SkipException.class)
                 .build();
     }
 

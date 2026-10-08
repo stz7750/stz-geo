@@ -150,8 +150,8 @@ public class ShpUtil {
     }
     
     
-    public static Map<String, Object> convertOne(Record record, Object[] attrs, DbaseFileHeader header) {
-        Map<String, Object> row = new LinkedHashMap<>();
+    public static StzMap convertOne(Record record, Object[] attrs, DbaseFileHeader header) {
+        StzMap row = new StzMap();
     
         for (int i = 0; i < header.getNumFields(); i++) {
             String columnName = header.getFieldName(i);

@@ -2,6 +2,7 @@ package it.tic.stz.geo.batch.config.reader;
 
 import it.tic.stz.geo.common.util.ShpUtil;
 import it.tic.stz.geo.batch.listener.TargetFileListener;
+import it.tic.stz.geo.common.util.StzMap;
 import org.geotools.data.shapefile.shp.ShapefileReader.Record;
 import lombok.RequiredArgsConstructor;
 import org.geotools.data.shapefile.dbf.DbaseFileReader;
@@ -18,7 +19,7 @@ import java.util.Map;
 
 
 @RequiredArgsConstructor
-public class GeoItemReader implements ItemStreamReader<Map<String, Object>> {
+public class GeoItemReader implements ItemStreamReader<StzMap> {
 
     private static final int FILE_BUFFER_SIZE = 50 * 1024 * 1024;
     private static final String READ_COUNT_KEY = "geoReader.readCount";
@@ -126,7 +127,7 @@ public class GeoItemReader implements ItemStreamReader<Map<String, Object>> {
     }
 
     @Override
-    public @Nullable Map<String, Object> read() throws Exception {
+    public @Nullable StzMap read() throws Exception {
         boolean hasShape = shapefileReader.hasNext();
         boolean hasAttributes = dbaseFileReader.hasNext();
 
@@ -143,7 +144,7 @@ public class GeoItemReader implements ItemStreamReader<Map<String, Object>> {
         Record record = shapefileReader.nextRecord();
         Object[] attrs = dbaseFileReader.readEntry();
 
-        Map<String, Object> item = ShpUtil.convertOne(record, attrs, dbaseFileReader.getHeader());
+        StzMap item = ShpUtil.convertOne(record, attrs, dbaseFileReader.getHeader());
         currentReadCount++;
         return item;
     }

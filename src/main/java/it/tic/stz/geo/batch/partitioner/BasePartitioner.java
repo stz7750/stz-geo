@@ -16,8 +16,10 @@
  */
 package it.tic.stz.geo.batch.partitioner;
 
+import org.springframework.batch.core.configuration.annotation.StepScope;
 import org.springframework.batch.core.partition.Partitioner;
 import org.springframework.batch.infrastructure.item.ExecutionContext;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.JdbcOperations;
 import org.springframework.jdbc.core.JdbcTemplate;
 
@@ -38,7 +40,7 @@ public abstract class BasePartitioner implements Partitioner {
     }
     
     @Override
-    public final Map<String, ExecutionContext> partition(int gridSize) {
+    public Map<String, ExecutionContext> partition(int gridSize) {
         return callback(gridSize);
     }
 

@@ -17,6 +17,7 @@
 package it.tic.stz.geo.batch.config.writer;
 
 import it.tic.stz.geo.common.sql.SqlBuilder;
+import it.tic.stz.geo.common.util.StzMap;
 import lombok.RequiredArgsConstructor;
 import org.springframework.batch.infrastructure.item.database.JdbcBatchItemWriter;
 import org.springframework.batch.infrastructure.item.database.builder.JdbcBatchItemWriterBuilder;
@@ -36,7 +37,7 @@ public class GeoItemWriter {
     
     
     @Bean(name = GEO_ITEM_WRITER)
-    public JdbcBatchItemWriter<Map<String, Object>> geoItemWriter() {
+    public JdbcBatchItemWriter<StzMap> geoItemWriter() {
         String sql = SqlBuilder.insert("TB_BULD_INTGR_INFO")
                 .columns(List.of(
                         "SRC_GEOM_ID",
@@ -71,41 +72,41 @@ public class GeoItemWriter {
                         "GEOM"
                 ))
                 .values(List.of(
-                        ":SRC_GEOM_ID",
-                        ":BULD_INTGR_IDNT_NO",
-                        ":PNU",
-                        ":STDG_CD",
-                        ":STDG_NM",
-                        ":LOTNO",
-                        ":SPCL_SE_CD",
-                        ":SPCL_SE_NM",
-                        ":BULD_PRPOS_CD",
-                        ":BULD_PRPOS_NM",
-                        ":BULD_STRCT_CD",
-                        ":BULD_STRCT_NM",
-                        ":BULD_AREA",
-                        "CAST(:USE_APRV_YMD AS date)",
-                        ":TOTAR",
-                        ":PLOT_AREA",
-                        ":HGT",
-                        ":BCVR_RT",
-                        ":FAR_RT",
-                        ":BULD_ID",
-                        ":VOLT_BULD_YN",
-                        ":REF_SYS_KEY",
-                        "CAST(:DATA_CRTR_YMD AS date)",
-                        ":SRC_CTPV_SGG_CD",
-                        ":BULD_NM",
-                        ":BULD_DONG_NM",
-                        ":GRND_FLR_CNT",
-                        ":UDGD_FLR_CNT",
-                        "CAST(:DATA_CRT_CHG_YMD AS date)",
-                        "ST_Multi(ST_GeomFromText(:GEOM_WKT, 5186))"
+                        ":srcGeomId",
+                        ":buldIntgrIdntNo",
+                        ":pnu",
+                        ":stdgCd",
+                        ":stdgNm",
+                        ":lotno",
+                        ":spclSeCd",
+                        ":spclSeNm",
+                        ":buldPrposCd",
+                        ":buldPrposNm",
+                        ":buldStrctCd",
+                        ":buldStrctNm",
+                        ":buldArea",
+                        "CAST(:useAprvYmd AS date)",
+                        ":totar",
+                        ":plotArea",
+                        ":hgt",
+                        ":bcvrRt",
+                        ":farRt",
+                        ":buldId",
+                        ":voltBuldYn",
+                        ":refSysKey",
+                        "CAST(:dataCrtrYmd AS date)",
+                        ":srcCtpvSggCd",
+                        ":buldNm",
+                        ":buldDongNm",
+                        ":grndFlrCnt",
+                        ":udgdFlrCnt",
+                        "CAST(:dataCrtChgYmd AS date)",
+                        "ST_Multi(ST_GeomFromText(:geomWkt, 5186))"
                 ))
                 .suffix("on conflict do nothing")
                 .build();
         
-        return new JdbcBatchItemWriterBuilder<Map<String, Object>>()
+        return new JdbcBatchItemWriterBuilder<StzMap>()
                 .dataSource(dataSource)
                 .sql(sql)
                 .assertUpdates(false)

@@ -17,19 +17,20 @@
 package it.tic.stz.geo.batch.config.processor;
 
 import it.tic.stz.geo.batch.domain.Geo;
+import it.tic.stz.geo.common.util.StzMap;
 import org.jspecify.annotations.Nullable;
 import org.springframework.batch.infrastructure.item.ItemProcessor;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-public class GeoItemProcessor implements ItemProcessor<Map<String, Object>, Map<String, Object>> {
+public class GeoItemProcessor implements ItemProcessor<StzMap, StzMap> {
     @Override
-    public @Nullable Map<String, Object> process(Map<String, Object> item) throws Exception {
-        Map<String, Object> result = new LinkedHashMap<>();
+    public @Nullable StzMap process(StzMap item) throws Exception {
+        StzMap result = new StzMap();
 
         item.forEach((key, value) -> {
-            String dbColumnName = toDbColumnName(key);
+            String dbColumnName = toDbColumnName(key.toString());
             result.put(dbColumnName, normalizeValue(dbColumnName, value));
         });
 
@@ -85,7 +86,7 @@ public class GeoItemProcessor implements ItemProcessor<Map<String, Object>, Map<
             case "A26" -> "GRND_FLR_CNT";
             case "A27" -> "UDGD_FLR_CNT";
             case "A28" -> "DATA_CRT_CHG_YMD";
-            default -> key.toUpperCase();
+            default -> key;
         };
     }
 }
