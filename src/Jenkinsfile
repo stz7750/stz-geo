@@ -4,8 +4,8 @@ pipeline {
     stages {
         stage('TEST') {
             steps {
-                echo "Hello, World!"
-                echo "GoodBye, World!"
+                echo "Hello, world!"
+                echo "GoodBye, world!"
             }
         }
     }
