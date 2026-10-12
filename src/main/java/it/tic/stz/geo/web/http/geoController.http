@@ -27,3 +27,7 @@ Content-Type: application/json
   "baseDirectory": "/Volumes/Public",
   "requestDate": "20261008"
 }
+
+
+###
+POST http://localhost:7750/geo/download

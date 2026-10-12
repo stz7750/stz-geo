@@ -22,6 +22,9 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.info.Info;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import it.tic.stz.geo.batch.config.GeoConfig;
+import it.tic.stz.geo.batch.adapter.AddressLinkageAdapter;
+import kr.go.ads.client.ReceiveDatas;
+import kr.go.ads.client.ReceiveData;
 import it.tic.stz.geo.batch.domain.Sido;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.batch.core.job.Job;
@@ -54,13 +57,18 @@ public class GisController {
     private final Job flatfileJob;
     private final Job roadMapJob;
     private final JobRepository jobRepository;
+    private final AddressLinkageAdapter addressLinkageAdapter;
     
-    public GisController(JobOperator jobOperator, @Qualifier("geoJob") Job geoJob, @Qualifier("flatfileJob") Job flatfileJob, @Qualifier("roadMapJobKey") Job roadMapJob, JobRepository jobRepository) {
+    private static final String RESPONSE_SUCCESS = "P0000";
+    private static final String RESPONSE_ALREADY_RECEIVED = "P1000";
+    
+    public GisController(JobOperator jobOperator, @Qualifier("geoJob") Job geoJob, @Qualifier("flatfileJob") Job flatfileJob, @Qualifier("roadMapJobKey") Job roadMapJob, JobRepository jobRepository, AddressLinkageAdapter addressLinkageAdapter) {
         this.jobOperator = jobOperator;
         this.geoJob = geoJob;
         this.flatfileJob = flatfileJob;
         this.roadMapJob = roadMapJob;
         this.jobRepository = jobRepository;
+        this.addressLinkageAdapter = addressLinkageAdapter;
     }
     
     @Operation(summary = "서버 상태 값 체크", description = "클라이언트 측에서 서버 상태 값을 확인하는 API")
@@ -94,6 +102,24 @@ public class GisController {
                 .toJobParameters();
         JobExecution start = jobOperator.start(roadMapJob, jp);
         return start.getId();
+    }
+    
+    @Operation(summary = "ASDClient 다운로드 요청", description = "주소기반산업지원서비스 ASDClient를 이용해서 다운로드 요청을 한다.")
+    @PostMapping("/download")
+    public String download() {
+        try {
+            ReceiveDatas result = addressLinkageAdapter.download("300001", "D", "", "");
+            if (result.getResult() != 0) throw new IllegalStateException("다운로드 요청 실패: " + result.getResCode());
+            if (RESPONSE_ALREADY_RECEIVED.equals(result.getResCode())) return RESPONSE_ALREADY_RECEIVED;
+            if (!RESPONSE_SUCCESS.equals(result.getResCode())) throw new IllegalStateException("다운로드 응답 오류: " + result.getResCode());
+            for (ReceiveData file : result.getReceiveDatas()) {
+                if (!RESPONSE_SUCCESS.equals(file.getResCode())) throw new IllegalStateException("파일 수신 실패: " + file.getResCode());
+                log.info("영문주소 다운로드 완료: {}", file.getFilePath());
+            }
+            return "OK";
+        } catch (Exception e) {
+            throw new IllegalStateException("영문주소 다운로드에 실패했습니다.", e);
+        }
     }
     
     @Operation(summary = "법정동 및 시군구 코드", description = "gis 관련 마스터 정보 파일을 디비로 읽는 API")
