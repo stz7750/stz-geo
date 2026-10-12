@@ -8,6 +8,11 @@ database:
   name : gis
 
 
+address:
+  linkage:
+    approval-key: ${ADDRESS_LINK_APPROVAL_KEY}
+    download-directory: /Volumes/Public/address-update
+
 
 spring:
   jpa:
