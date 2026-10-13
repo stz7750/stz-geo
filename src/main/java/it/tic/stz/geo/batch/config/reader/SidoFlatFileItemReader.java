@@ -17,7 +17,7 @@
 package it.tic.stz.geo.batch.config.reader;
 
 
-import it.tic.stz.geo.batch.domain.Sido;
+import it.tic.stz.geo.common.util.StzMap;
 import org.springframework.batch.core.configuration.annotation.StepScope;
 import org.springframework.batch.infrastructure.item.file.FlatFileItemReader;
 import org.springframework.batch.infrastructure.item.file.builder.FlatFileItemReaderBuilder;
@@ -25,30 +25,27 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.io.FileUrlResource;
-import org.springframework.stereotype.Component;
 
 import java.net.MalformedURLException;
-import java.nio.charset.StandardCharsets;
 
 @Configuration
-public class CustomFlatFileItemReader {
-    
-    
+public class SidoFlatFileItemReader {
+
+
     @StepScope
     @Bean
-    public FlatFileItemReader<Sido> fileItemReader(@Value("#{jobParameters['filePath']}") String filePath) throws MalformedURLException {
-        return new FlatFileItemReaderBuilder<Sido>()
+    public FlatFileItemReader<StzMap> sidoFileItemReader(@Value("#{jobParameters['filePath']}") String filePath) throws MalformedURLException {
+        return new FlatFileItemReaderBuilder<StzMap>()
                 .name("flatfileReader")
                 .resource(new FileUrlResource(filePath))
-                /*.targetType(Sido.class)*/
                 .encoding("CP949")
                 .linesToSkip(1)
-                .saveState(true) // 재시작 시 위치 저장 
+                .saveState(true) // 재시작 시 위치 저장
                 .delimited().delimiter("\t")
                 .names("sidoCd", "sidoNm", "useYn")
                 .fieldSetMapper(fieldSet -> {
                     String status = fieldSet.readString("useYn");
-                
+
                     String useYn = switch (status) {
                         case "존재" -> "Y";
                         case "폐지" -> "N";
@@ -56,12 +53,12 @@ public class CustomFlatFileItemReader {
                                 "알 수 없는 폐지여부 값: " + status
                         );
                     };
-                
-                    return new Sido(
-                            fieldSet.readString("sidoCd"),
-                            fieldSet.readString("sidoNm"),
-                            useYn
-                    );
+
+                    StzMap item = new StzMap();
+                    item.put("sidoCd", fieldSet.readString("sidoCd"));
+                    item.put("sidoNm", fieldSet.readString("sidoNm"));
+                    item.put("useYn", useYn);
+                    return item;
                 })
                 .build();
     }

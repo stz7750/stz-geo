@@ -23,9 +23,14 @@ import io.swagger.v3.oas.annotations.info.Info;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import it.tic.stz.geo.batch.config.GeoConfig;
 import it.tic.stz.geo.batch.adapter.AddressLinkageAdapter;
+import it.tic.stz.geo.batch.domain.RoadAsset.RoadAssetParam;
 import kr.go.ads.client.ReceiveDatas;
 import kr.go.ads.client.ReceiveData;
 import it.tic.stz.geo.batch.domain.Sido;
+import it.tic.stz.geo.common.util.StzMap;
+import it.tic.stz.geo.common.util.UnzipUtil;
+import it.tic.stz.geo.web.service.RestaurantSyncService;
+import org.springframework.web.server.ResponseStatusException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.batch.core.job.Job;
 import org.springframework.batch.core.job.JobExecution;
@@ -40,7 +45,11 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.io.Serializable;
+import java.nio.file.Path;
 import java.util.Map;
+import java.util.List;
+import java.util.Set;
+import java.util.TreeSet;
 @OpenAPIDefinition(
         info = @Info(title = "GEO API 명세서",
                 description = "API 명세서",
@@ -56,19 +65,24 @@ public class GisController {
     private final Job geoJob;
     private final Job flatfileJob;
     private final Job roadMapJob;
+    private final Job linkageJob;
     private final JobRepository jobRepository;
     private final AddressLinkageAdapter addressLinkageAdapter;
+    private final RestaurantSyncService restaurantSyncService;
+    
     
     private static final String RESPONSE_SUCCESS = "P0000";
     private static final String RESPONSE_ALREADY_RECEIVED = "P1000";
     
-    public GisController(JobOperator jobOperator, @Qualifier("geoJob") Job geoJob, @Qualifier("flatfileJob") Job flatfileJob, @Qualifier("roadMapJobKey") Job roadMapJob, JobRepository jobRepository, AddressLinkageAdapter addressLinkageAdapter) {
+    public GisController(JobOperator jobOperator, @Qualifier("geoJob") Job geoJob, @Qualifier("flatfileJob") Job flatfileJob, @Qualifier("roadMapJobKey") Job roadMapJob, @Qualifier("linkageJobKey") Job linkageJob, JobRepository jobRepository, AddressLinkageAdapter addressLinkageAdapter, RestaurantSyncService restaurantSyncService) {
         this.jobOperator = jobOperator;
         this.geoJob = geoJob;
         this.flatfileJob = flatfileJob;
         this.roadMapJob = roadMapJob;
+        this.linkageJob = linkageJob;
         this.jobRepository = jobRepository;
         this.addressLinkageAdapter = addressLinkageAdapter;
+        this.restaurantSyncService = restaurantSyncService;
     }
     
     @Operation(summary = "서버 상태 값 체크", description = "클라이언트 측에서 서버 상태 값을 확인하는 API")
@@ -104,21 +118,35 @@ public class GisController {
         return start.getId();
     }
     
-    @Operation(summary = "ASDClient 다운로드 요청", description = "주소기반산업지원서비스 ASDClient를 이용해서 다운로드 요청을 한다.")
+    @Operation(summary = "ASDClient 다운로드 요청", description = "주소자료 다운로드와 압축 해제 후 자료 기준일별 연계 배치를 시작합니다.")
     @PostMapping("/download")
-    public String download() {
+    public String download(@Parameter(description = "dataCode가 비어 있으면 활성화된 전체 자료를 다운로드합니다.") @RequestBody(required = false) RoadAssetParam params) {
         try {
-            ReceiveDatas result = addressLinkageAdapter.download("300001", "D", "", "");
-            if (result.getResult() != 0) throw new IllegalStateException("다운로드 요청 실패: " + result.getResCode());
-            if (RESPONSE_ALREADY_RECEIVED.equals(result.getResCode())) return RESPONSE_ALREADY_RECEIVED;
-            if (!RESPONSE_SUCCESS.equals(result.getResCode())) throw new IllegalStateException("다운로드 응답 오류: " + result.getResCode());
-            for (ReceiveData file : result.getReceiveDatas()) {
-                if (!RESPONSE_SUCCESS.equals(file.getResCode())) throw new IllegalStateException("파일 수신 실패: " + file.getResCode());
-                log.info("영문주소 다운로드 완료: {}", file.getFilePath());
+            List<ReceiveDatas> results = addressLinkageAdapter.downloadCall(params);
+            Set<String> requestDates = new TreeSet<>();
+            for (ReceiveDatas result : results) {
+                if (result.getResult() != 0) throw new IllegalStateException("다운로드 요청 실패: " + result.getResCode());
+                if (RESPONSE_ALREADY_RECEIVED.equals(result.getResCode())) continue;
+                if (!RESPONSE_SUCCESS.equals(result.getResCode())) throw new IllegalStateException("다운로드 응답 오류: " + result.getResCode());
+                for (ReceiveData file : result.getReceiveDatas()) {
+                    if (!RESPONSE_SUCCESS.equals(file.getResCode())) throw new IllegalStateException("파일 수신 실패: " + file.getResCode());
+                    Path zipFile = Path.of(file.getFilePath());
+                    String fileName = zipFile.getFileName().toString();
+                    if (!fileName.regionMatches(true, fileName.length() - 4, ".zip", 0, 4)) throw new IllegalStateException("ZIP 파일이 아닙니다: " + zipFile);
+                    Path directory = zipFile.getParent().resolve(fileName.substring(0, fileName.length() - 4));
+                    UnzipUtil.unzip(zipFile.toString(), directory.toString());
+                    requestDates.add(file.getFileDate());
+                    log.info("주소자료 압축 해제 완료: {}", directory);
+                }
+            }
+            for (String requestDate : requestDates) {
+                JobParameters jobParameters = new JobParametersBuilder().addString("requestDate", requestDate).toJobParameters();
+                JobExecution execution = jobOperator.start(linkageJob, jobParameters);
+                log.info("주소자료 연계 배치 시작: requestDate={}, executionId={}", requestDate, execution.getId());
             }
             return "OK";
         } catch (Exception e) {
-            throw new IllegalStateException("영문주소 다운로드에 실패했습니다.", e);
+            throw new IllegalStateException("주소자료 다운로드, 압축 해제 또는 배치 시작에 실패했습니다.", e);
         }
     }
     
@@ -126,12 +154,35 @@ public class GisController {
     @PostMapping("/legal/import")
     public Long legalBatchRun(@Parameter(name = "filePath", description = "/Volumes/Public/" , required = true)@RequestBody String filePath) throws JobInstanceAlreadyCompleteException, InvalidJobParametersException, JobExecutionAlreadyRunningException, JobRestartException {
         JobParameters jp = new JobParametersBuilder()
+                .addString("type", "SIDO")
                 .addString("filePath", filePath)
                 .toJobParameters();
         JobExecution start = jobOperator.start(flatfileJob, jp);
         return start.getId();
     }
     
+    @Operation(summary = "음식점 변동 데이터 적재", description = "API 조회 후 MyBatis MERGE로 저장하고 완료 결과를 반환합니다.")
+    @PostMapping("/restaurants/import")
+    public StzMap restaurantImport(@RequestBody StzMap params) {
+        int pageSize = 100;
+        String requestedPageSize = params.getString("pageSize");
+        if (!requestedPageSize.isBlank()) {
+            try {
+                pageSize = Integer.parseInt(requestedPageSize);
+            } catch (NumberFormatException e) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "pageSize는 정수여야 합니다.");
+            }
+        }
+        String from = params.getString("updatedFrom");
+        String before = params.getString("updatedBefore");
+        try {
+            RestaurantSyncService.validate(from, before, pageSize);
+        } catch (IllegalArgumentException e) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage());
+        }
+        return restaurantSyncService.sync(from, before, pageSize);
+    }
+
     @Operation(
         summary = "배치 중단 요청", description = """
                 실행 ID에 해당하는 배치에 중단을 요청합니다.

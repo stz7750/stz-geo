@@ -17,9 +17,15 @@ import java.util.Map;
 public class StzMap extends ListOrderedMap {
 
     private static final long serialVersionUID = 6805676240645459914L;
+    private final boolean preserveKeys;
 
     public StzMap() {
+        this(false);
+    }
+
+    public StzMap(boolean preserveKeys) {
         super();
+        this.preserveKeys = preserveKeys;
     }
 
     public StzMap(Map<?, ?> source) {
@@ -29,22 +35,22 @@ public class StzMap extends ListOrderedMap {
 
     @Override
     public Object get(Object key) {
-        return super.get(normalizeKey(key));
+        return super.get(mapKey(key));
     }
 
     @Override
     public Object put(Object key, Object value) {
-        return super.put(normalizeKey(key), value);
+        return super.put(mapKey(key), value);
     }
 
     @Override
     public boolean containsKey(Object key) {
-        return super.containsKey(normalizeKey(key));
+        return super.containsKey(mapKey(key));
     }
 
     @Override
     public Object remove(Object key) {
-        return super.remove(normalizeKey(key));
+        return super.remove(mapKey(key));
     }
 
     @Override
@@ -159,7 +165,18 @@ public class StzMap extends ListOrderedMap {
     }
 
     public LinkedHashMap<String, Object> convertToMap() {
+        if (preserveKeys) {
+            LinkedHashMap<String, Object> result = new LinkedHashMap<>();
+            for (Object key : keySet()) {
+                result.put(key == null ? null : String.valueOf(key), normalizeValue(get(key)));
+            }
+            return result;
+        }
         return convertToMap(this);
+    }
+
+    private Object mapKey(Object key) {
+        return preserveKeys ? key : normalizeKey(key);
     }
 
     public static StzMap fromMap(Map<String, Object> source) {

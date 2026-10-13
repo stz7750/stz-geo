@@ -18,6 +18,7 @@ package it.tic.stz.geo.batch.adapter;
 
 import it.tic.stz.geo.batch.domain.RoadAsset;
 import it.tic.stz.geo.batch.repository.RoadAssetRepository;
+import it.tic.stz.geo.common.util.StzMap;
 import kr.go.ads.client.ReceiveData;
 import kr.go.ads.client.ADSReceiver;
 import kr.go.ads.client.ADSUtils;
@@ -31,6 +32,7 @@ import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import it.tic.stz.geo.batch.domain.RoadAsset.RoadAssetParam;
 
 @Component
 public class AddressLinkageAdapter {
@@ -47,6 +49,16 @@ public class AddressLinkageAdapter {
         this.roadAssetRepository = roadAssetRepository;
         this.approvalKey = approvalKey;
         this.downloadDirectory = Path.of(downloadDirectory);
+    }
+    
+    public List<ReceiveDatas> downloadCall(RoadAssetParam params) throws Exception {
+        if (params != null && params.dataCode() != null && !params.dataCode().isBlank()) return List.of(download(params.dataCode(), params.dataType(), params.fromDate(), params.toDate()));
+    
+        List<ReceiveDatas> results = new ArrayList<>();
+        for (RoadAsset asset : roadAssetRepository.findEnabled()) {
+            results.add(download(asset.dataCode(), asset.dateType(), "", ""));
+        }
+        return results;
     }
 
     public ReceiveDatas download(String dataCode, String dateType, String fromDate, String toDate) throws Exception {

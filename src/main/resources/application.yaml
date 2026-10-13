@@ -7,6 +7,9 @@ database:
   port : 25432
   name : gis
 
+data-go:
+  url : https://apis.data.go.kr/1741000/general_restaurants
+  apiKey: ${DATA_GO_API_KEY}
 
 address:
   linkage:
