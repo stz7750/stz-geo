@@ -34,8 +34,17 @@ POST http://localhost:7750/geo/download
 Content-Type: application/json
 
 {
-  "dataCode": "300001",
+  "dataCode": "100001",
   "dataType": "D",
   "fromDate": "20261012",
   "toDate": "20261012"
+}
+
+###
+
+POST http://localhost:7750/geo/linkage/import
+Content-Type: application/json
+
+{
+  "requestDate": "20261012"
 }

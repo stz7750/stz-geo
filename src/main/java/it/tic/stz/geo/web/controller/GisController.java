@@ -118,6 +118,15 @@ public class GisController {
         return start.getId();
     }
     
+    @Operation(summary = "수신 주소자료 적재", description = "이미 압축 해제된 자료 기준일 폴더의 SHP와 TXT를 적재합니다.")
+    @PostMapping("/linkage/import")
+    public Long linkageImport(@RequestBody Map<String, String> params) throws Exception {
+        String requestDate = params.get("requestDate");
+        if (requestDate == null || !requestDate.matches("[0-9]{8}")) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "requestDate는 yyyyMMdd 형식이어야 합니다.");
+        JobParameters parameters = new JobParametersBuilder().addString("requestDate", requestDate).toJobParameters();
+        return jobOperator.start(linkageJob, parameters).getId();
+    }
+
     @Operation(summary = "ASDClient 다운로드 요청", description = "주소자료 다운로드와 압축 해제 후 자료 기준일별 연계 배치를 시작합니다.")
     @PostMapping("/download")
     public String download(@Parameter(description = "dataCode가 비어 있으면 활성화된 전체 자료를 다운로드합니다.") @RequestBody(required = false) RoadAssetParam params) {
@@ -152,9 +161,10 @@ public class GisController {
     
     @Operation(summary = "법정동 및 시군구 코드", description = "gis 관련 마스터 정보 파일을 디비로 읽는 API")
     @PostMapping("/legal/import")
-    public Long legalBatchRun(@Parameter(name = "filePath", description = "/Volumes/Public/" , required = true)@RequestBody String filePath) throws JobInstanceAlreadyCompleteException, InvalidJobParametersException, JobExecutionAlreadyRunningException, JobRestartException {
+    public Long legalBatchRun(@Parameter(name = "filePath", description = "/Volumes/Public/" , required = true)@RequestBody String filePath
+    ,@Parameter(name = "type", description = "SIDO" , required = true)@RequestBody String type) throws JobInstanceAlreadyCompleteException, InvalidJobParametersException, JobExecutionAlreadyRunningException, JobRestartException {
         JobParameters jp = new JobParametersBuilder()
-                .addString("type", "SIDO")
+                .addString("type", type.isBlank() ? "SIDO" : type)
                 .addString("filePath", filePath)
                 .toJobParameters();
         JobExecution start = jobOperator.start(flatfileJob, jp);

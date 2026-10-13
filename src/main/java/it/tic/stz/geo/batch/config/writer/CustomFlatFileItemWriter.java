@@ -19,6 +19,7 @@ package it.tic.stz.geo.batch.config.writer;
 
 import it.tic.stz.geo.common.sql.SqlBuilder;
 import it.tic.stz.geo.common.RestaurantField;
+import it.tic.stz.geo.common.FlatFileType;
 import it.tic.stz.geo.common.util.StzMap;
 import it.tic.stz.geo.common.util.CaseUtil;
 import lombok.RequiredArgsConstructor;
@@ -32,6 +33,7 @@ import org.springframework.context.annotation.Configuration;
 
 import javax.sql.DataSource;
 import java.util.List;
+import java.util.Arrays;
 import java.util.stream.Collectors;
 
 @Configuration
@@ -39,14 +41,13 @@ import java.util.stream.Collectors;
 public class CustomFlatFileItemWriter {
 
     private final static String COMMON_FILE_KEY = "FLAT_FILE_COMMON";
-    private static final List<String> RESTAURANT_COLUMNS = java.util.Arrays.stream(RestaurantField.values())
+    private static final List<String> RESTAURANT_COLUMNS = Arrays.stream(RestaurantField.values())
             .map(RestaurantField::columnName).toList();
     private final DataSource dataSource;
 
     @Bean(COMMON_FILE_KEY)
     @StepScope
-    public JdbcBatchItemWriter<StzMap> commonItemWriter(
-            @Value("#{jobParameters['type']}") String type) {
+    public JdbcBatchItemWriter<StzMap> commonItemWriter(@Value("#{stepExecutionContext['sourceType'] ?: jobParameters['type']}") String type) {
         String sql  = switchSql(type);
         return new JdbcBatchItemWriterBuilder<StzMap>()
                 .dataSource(dataSource)
@@ -56,6 +57,16 @@ public class CustomFlatFileItemWriter {
                     if ("RESTAURANTS".equals(type)) {
                         for (RestaurantField field : RestaurantField.values()) {
                             parameters.registerSqlType(field.parameterName(), field.sqlType());
+                        }
+                    }
+                    if (!"SIDO".equals(type) && !"RESTAURANTS".equals(type)) {
+                        FlatFileType fileType = FlatFileType.valueOf(type);
+                        for (String field : fileType.fieldNames()) {
+                            if (!item.containsKey(field)) throw new IllegalArgumentException("TXT 필수 컬럼이 없습니다: " + field);
+                            String value = item.getString(field);
+                            if (List.of("floorSn", "hoSn", "hoSuffixSn").contains(field) && value.isBlank()) value = "0";
+                            if (fileType.keyFields().contains(field) && value.isBlank()) throw new IllegalArgumentException("TXT 식별키가 비어 있습니다: " + field);
+                            parameters.addValue(field, value);
                         }
                     }
                     return parameters;
@@ -74,10 +85,17 @@ public class CustomFlatFileItemWriter {
                         .columns(List.of("sido_cd", "sido_nm", "use_yn"))
                         .values(List.of(":sidoCd", ":sidoNm", ":useYn"))
                         .build();
-            default -> throw new IllegalArgumentException("지원하지 않는 type입니다: " + type);
+            default -> addressSql(FlatFileType.valueOf(type));
 
         };
         return result;
+    }
+
+    private String addressSql(FlatFileType type) {
+        List<String> keys = type.keyFields().stream().map(CaseUtil::convert2SnakeCase).toList();
+        List<String> columns = type.ToDbFieldNames();
+        String updates = columns.stream().filter(column -> !keys.contains(column)).map(column -> column + " = EXCLUDED." + column).collect(Collectors.joining(", "));
+        return SqlBuilder.insert(type.tableName()).columns(columns).values(type.toDbFieldParamNames()).suffix("ON CONFLICT (" + String.join(", ", keys) + ") DO UPDATE SET " + updates).build();
     }
 
     private String restaurantSql() {

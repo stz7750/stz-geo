@@ -36,6 +36,8 @@ import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.transaction.PlatformTransactionManager;
 
 import java.nio.file.Path;
+import org.springframework.batch.infrastructure.item.file.FlatFileItemReader;
+import org.springframework.batch.infrastructure.item.ItemWriter;
 
 @Configuration
 @RequiredArgsConstructor
@@ -51,9 +53,10 @@ public class AddressLinkageJobConfig {
     
     
     @Bean(LINKAGE_JOB_KEY)
-    public Job linkageJob(@Qualifier(LINKAGE_STEP_MASTER_KEY) Step linkageStepMaster) {
+    public Job linkageJob(@Qualifier(LINKAGE_STEP_MASTER_KEY) Step linkageStepMaster, @Qualifier("linkageTextMasterStep") Step linkageTextMasterStep) {
         return new JobBuilder(LINKAGE_JOB_KEY,jobRepository)
                 .start(linkageStepMaster)
+                .next(linkageTextMasterStep)
                 .build();
     }
     
@@ -74,7 +77,7 @@ public class AddressLinkageJobConfig {
     }
 
     @Bean(LINKAGE_STEP_MASTER_KEY)
-    public Step linkageStepMaster(@Qualifier(LINKAGE_STEP_SLAVE_KEY) Step linkageStepSlave, @Qualifier(LINKAGE_TASK_EXECUTOR) ThreadPoolTaskExecutor executor, AddressLinkagePartitioner addressLinkagePartitioner) {
+    public Step linkageStepMaster(@Qualifier(LINKAGE_STEP_SLAVE_KEY) Step linkageStepSlave, @Qualifier(LINKAGE_TASK_EXECUTOR) ThreadPoolTaskExecutor executor, @Qualifier("addressLinkagePartitioner") AddressLinkagePartitioner addressLinkagePartitioner) {
         return new StepBuilder(LINKAGE_STEP_MASTER_KEY, jobRepository)
                 .partitioner(LINKAGE_STEP_SLAVE_KEY, addressLinkagePartitioner)
                 .step(linkageStepSlave)
@@ -93,4 +96,30 @@ public class AddressLinkageJobConfig {
                 .writer(addressLinkageItemWriter)
                 .build();
     }
+    @Bean
+    @StepScope
+    public AddressLinkagePartitioner addressLinkageTextPartitioner(@Value("${address.linkage.download-directory}") String downloadDirectory, @Value("#{jobParameters['requestDate']}") String requestDate) {
+        return new AddressLinkagePartitioner(Path.of(downloadDirectory).resolve(requestDate).toString(), ".txt");
+    }
+
+    @Bean
+    public Step linkageTextMasterStep(@Qualifier("linkageTextWorkerStep") Step worker, @Qualifier(LINKAGE_TASK_EXECUTOR) ThreadPoolTaskExecutor executor, @Qualifier("addressLinkageTextPartitioner") AddressLinkagePartitioner partitioner) {
+        return new StepBuilder("linkageTextMasterStep", jobRepository)
+                .partitioner("linkageTextWorkerStep", partitioner)
+                .step(worker)
+                .gridSize(4)
+                .taskExecutor(executor)
+                .build();
+    }
+
+    @Bean
+    public Step linkageTextWorkerStep(@Qualifier("sidoFileItemReader") FlatFileItemReader<StzMap> reader, @Qualifier("FLAT_FILE_COMMON") ItemWriter<StzMap> writer) {
+        return new StepBuilder("linkageTextWorkerStep", jobRepository)
+                .<StzMap, StzMap>chunk(3000)
+                .transactionManager(tx)
+                .reader(reader)
+                .writer(writer)
+                .build();
+    }
+
 }

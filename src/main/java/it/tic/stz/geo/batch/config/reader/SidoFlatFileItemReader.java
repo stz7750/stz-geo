@@ -18,6 +18,7 @@ package it.tic.stz.geo.batch.config.reader;
 
 
 import it.tic.stz.geo.common.util.StzMap;
+import it.tic.stz.geo.common.FlatFileType;
 import org.springframework.batch.core.configuration.annotation.StepScope;
 import org.springframework.batch.infrastructure.item.file.FlatFileItemReader;
 import org.springframework.batch.infrastructure.item.file.builder.FlatFileItemReaderBuilder;
@@ -27,6 +28,8 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.core.io.FileUrlResource;
 
 import java.net.MalformedURLException;
+import java.util.Locale;
+import java.util.Objects;
 
 @Configuration
 public class SidoFlatFileItemReader {
@@ -34,30 +37,29 @@ public class SidoFlatFileItemReader {
 
     @StepScope
     @Bean
-    public FlatFileItemReader<StzMap> sidoFileItemReader(@Value("#{jobParameters['filePath']}") String filePath) throws MalformedURLException {
+    public FlatFileItemReader<StzMap> sidoFileItemReader(@Value("#{stepExecutionContext['filePath'] ?: jobParameters['filePath']}") String filePath, @Value("#{stepExecutionContext['sourceType'] ?: jobParameters['type']}") String type) throws MalformedURLException {
+        if (type == null || type.isBlank()) throw new IllegalArgumentException("TXT 자료 유형이 필요합니다.");
+        FlatFileType fileType = FlatFileType.valueOf(type.trim().toUpperCase(Locale.ROOT));
+        String[] fieldNames = fileType.fieldNames();
         return new FlatFileItemReaderBuilder<StzMap>()
                 .name("flatfileReader")
                 .resource(new FileUrlResource(filePath))
-                .encoding("CP949")
-                .linesToSkip(1)
-                .saveState(true) // 재시작 시 위치 저장
-                .delimited().delimiter("\t")
-                .names("sidoCd", "sidoNm", "useYn")
+                .encoding(fileType.encoding())
+                .linesToSkip(fileType.linesToSkip())
+                .saveState(true)
+                .delimited().delimiter(fileType.delimiter())
+                .names(fieldNames)
                 .fieldSetMapper(fieldSet -> {
-                    String status = fieldSet.readString("useYn");
-
-                    String useYn = switch (status) {
-                        case "존재" -> "Y";
-                        case "폐지" -> "N";
-                        default -> throw new IllegalArgumentException(
-                                "알 수 없는 폐지여부 값: " + status
-                        );
-                    };
-
                     StzMap item = new StzMap();
-                    item.put("sidoCd", fieldSet.readString("sidoCd"));
-                    item.put("sidoNm", fieldSet.readString("sidoNm"));
-                    item.put("useYn", useYn);
+                    for (String fieldName : fieldNames) item.put(fieldName, fieldSet.readString(fieldName));
+                    if (fileType == FlatFileType.SIDO) {
+                        String useYn = switch (Objects.requireNonNull(fieldSet.readString("useYn"))) {
+                            case "존재" -> "Y";
+                            case "폐지" -> "N";
+                            default -> throw new IllegalArgumentException("알 수 없는 폐지여부 값: " + fieldSet.readString("useYn"));
+                        };
+                        item.put("useYn", useYn);
+                    }
                     return item;
                 })
                 .build();

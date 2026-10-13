@@ -16,6 +16,9 @@ public class AddressLinkagePartitioner extends BasePartitioner {
 
     // 자료 기준일 디렉터리: /Volumes/Public/address-update/20261012
     private final String targetDirectory;
+    private final String extension;
+
+    public AddressLinkagePartitioner(String targetDirectory) { this(targetDirectory, ".shp"); }
 
     @Override
     protected Map<String, ExecutionContext> callback(int gridSize) {
@@ -24,8 +27,9 @@ public class AddressLinkagePartitioner extends BasePartitioner {
 
         Map<String, ExecutionContext> partitions = new LinkedHashMap<>();
         try (var paths = Files.walk(directory)) {
-            for (Path file : paths.filter(Files::isRegularFile).filter(path -> path.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".shp")).sorted().toList()) {
-                if (!Files.isReadable(file)) throw new IllegalStateException("SHP 파일을 읽을 수 없습니다: " + file);
+            for (Path file : paths.filter(Files::isRegularFile).filter(path -> path.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(extension)).sorted().toList()) {
+                if (file.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".deletion.txt")) continue;
+                if (!Files.isReadable(file)) throw new IllegalStateException("수신 파일을 읽을 수 없습니다: " + file);
                 String name = file.getFileName().toString();
                 String stem = name.substring(0, name.length() - 4);
                 String sourceType = stem.substring(stem.lastIndexOf('.') + 1).toUpperCase(Locale.ROOT);
@@ -37,7 +41,7 @@ public class AddressLinkagePartitioner extends BasePartitioner {
                 partitions.put(directory.relativize(file).toString(), context);
             }
         } catch (IOException | UncheckedIOException e) {
-            throw new IllegalStateException("수신 SHP 파일 조회 실패: " + directory, e);
+            throw new IllegalStateException("수신 파일 조회 실패: " + directory, e);
         }
         return partitions;
     }
