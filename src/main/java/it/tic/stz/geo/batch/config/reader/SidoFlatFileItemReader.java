@@ -49,6 +49,7 @@ public class SidoFlatFileItemReader {
                 .linesToSkip(fileType.linesToSkip())
                 .saveState(true)
                 .delimited().delimiter(fileType.delimiter())
+                .quoteCharacter('\0')
                 .names(fieldNames)
                 .fieldSetMapper(fieldSet -> {
                     StzMap item = new StzMap();

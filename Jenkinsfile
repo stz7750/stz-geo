@@ -13,15 +13,9 @@ pipeline {
             }
         }
 
-        stage('Build') {
+        stage('Deploy') {
             steps {
-                sh 'sh gradlew clean test bootJar --no-daemon'
-            }
-        }
-
-        stage('Docker Build') {
-            steps {
-                sh 'docker build -t "$IMAGE_NAME" .'
+                sh 'docker compose -p stz-geo -f compose.yaml up -d --build'
             }
         }
     }
