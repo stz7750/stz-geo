@@ -28,23 +28,22 @@ Content-Type: application/json
   "requestDate": "20261008"
 }
 
-
 ###
-POST http://localhost:7750/geo/download
-Content-Type: application/json
-
-{
-  "dataCode": "100001",
-  "dataType": "D",
-  "fromDate": "20261012",
-  "toDate": "20261012"
-}
-
-###
-
 POST http://localhost:7750/geo/linkage/import
 Content-Type: application/json
 
 {
-  "requestDate": "20261012"
+  "baseDirectory": "/Volumes/Public/address-baseline/20260930",
+  "requestDate": "20260930"
 }
+
+
+### 전체 등록 자료 다운로드 및 기준일별 배치 실행
+POST http://localhost:7750/geo/download
+Content-Type: application/json
+
+{
+  "fromDate": "20261014",
+  "toDate": "20261014"
+}
+

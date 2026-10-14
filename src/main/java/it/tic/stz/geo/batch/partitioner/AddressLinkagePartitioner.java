@@ -33,6 +33,13 @@ public class AddressLinkagePartitioner extends BasePartitioner {
                 String name = file.getFileName().toString();
                 String stem = name.substring(0, name.length() - 4);
                 String sourceType = stem.substring(stem.lastIndexOf('.') + 1).toUpperCase(Locale.ROOT);
+                String lowerName = name.toLowerCase(Locale.ROOT);
+                if (lowerName.startsWith("jibun_rnaddrkor_")) sourceType = "TH_SGCO_RNADR_LNBR";
+                else if (lowerName.startsWith("rnaddrkor_")) sourceType = "TH_SGCO_RNADR_MST";
+                else if (lowerName.startsWith("rneng_")) sourceType = "TH_SGCO_ENADR_MST";
+                else if (lowerName.startsWith("rnspbd_adrdc_")) sourceType = "TH_RNSPBD_ADRDC";
+                else if (lowerName.startsWith("rnspbt_adrdc_")) sourceType = "TH_RNSPBT_ADRDC";
+
 
                 ExecutionContext context = new ExecutionContext();
                 context.putString("filePath", file.toString());

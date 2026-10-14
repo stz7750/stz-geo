@@ -40,7 +40,7 @@ public class AddressLinkageService {
         this.linkageJob = linkageJob;
     }
 
-    public StzMap download(RoadAssetParam params) {
+    public StzMap download(RoadAssetParam params, String importRun) {
         try {
             Set<String> requestDates = new TreeSet<>();
             List<ReceiveDatas> results = addressLinkageAdapter.downloadCall(params);
@@ -62,9 +62,9 @@ public class AddressLinkageService {
                 }
             }
             for (String requestDate : requestDates) {
-                JobParameters parameters = new JobParametersBuilder()
-                        .addString("requestDate", requestDate).toJobParameters();
-                JobExecution execution = jobOperator.start(linkageJob, parameters);
+                JobParametersBuilder builder = new JobParametersBuilder().addString("requestDate", requestDate);
+                if (importRun != null && !importRun.isBlank()) builder.addString("importRun", importRun);
+                JobExecution execution = jobOperator.start(linkageJob, builder.toJobParameters());
                 log.info("주소자료 연계 배치 시작: requestDate={}, executionId={}", requestDate, execution.getId());
             }
             StzMap data = new StzMap();

@@ -52,11 +52,12 @@ public class AddressLinkageAdapter {
     }
     
     public List<ReceiveDatas> downloadCall(RoadAssetParam params) throws Exception {
-        if (params != null && params.dataCode() != null && !params.dataCode().isBlank()) return List.of(download(params.dataCode(), params.dataType(), params.fromDate(), params.toDate()));
-    
+        String dataCode = params == null || params.dataCode() == null || params.dataCode().isBlank() ? null : params.dataCode();
         List<ReceiveDatas> results = new ArrayList<>();
-        for (RoadAsset asset : roadAssetRepository.findEnabled()) {
-            results.add(download(asset.dataCode(), asset.dateType(), "", ""));
+        String fromDate = params == null || params.fromDate() == null ? "" : params.fromDate();
+        String toDate = params == null || params.toDate() == null ? "" : params.toDate();
+        for (RoadAsset asset : roadAssetRepository.findEnabled(dataCode)) {
+            results.add(download(asset.dataCode(), asset.dateType(), fromDate, toDate));
         }
         return results;
     }

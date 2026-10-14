@@ -41,6 +41,8 @@ import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.transaction.PlatformTransactionManager;
 
 import javax.sql.DataSource;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.batch.infrastructure.repeat.RepeatStatus;
 
 @Configuration
 @RequiredArgsConstructor
@@ -59,10 +61,17 @@ public class RoadMapJobConfig {
     
     
     @Bean(ROAD_MAP_JOB_KEY)
-    public Job roadMapJob(@Qualifier(ROAD_MAP_MASTER_STEP_KEY) Step roadMapMasterStep) {
+    public Job roadMapJob(@Qualifier(ROAD_MAP_MASTER_STEP_KEY) Step roadMapMasterStep, @Qualifier("roadMapGroupStep") Step roadMapGroupStep, DataSource dataSource) {
+        Step prepare = new StepBuilder("roadMapPrepareStep", jobRepository)
+                .tasklet((contribution, context) -> {
+                    new JdbcTemplate(dataSource).execute("CREATE INDEX IF NOT EXISTS idx_rnadr_mst_building_group ON public.ti_sgco_rnadr_mst (sig_cd, eqb_man_sn)");
+                    return RepeatStatus.FINISHED;
+                }, tx).build();
         return new JobBuilder(ROAD_MAP_JOB_KEY, jobRepository)
                 .validator(parametersValidator)
-                .start(roadMapMasterStep)
+                .start(prepare)
+                .next(roadMapMasterStep)
+                .next(roadMapGroupStep)
                 .build();
     }
     
@@ -78,13 +87,32 @@ public class RoadMapJobConfig {
     @Bean
     @StepScope
     public RoadMapPartitioner roadMapPartitioner(DataSource dataSource, @Value("#{jobParameters['requestDate']}") String requestDate, @Value("#{jobParameters['baseDirectory']}") String baseDirectory) {
-        RoadMapPartitioner roadMapPartitioner = new RoadMapPartitioner(requestDate, baseDirectory);
+        RoadMapPartitioner roadMapPartitioner = new RoadMapPartitioner(requestDate, baseDirectory, false);
         roadMapPartitioner.setDataSource(dataSource);
         return roadMapPartitioner;
     }
     
+    @Bean
+    @StepScope
+    public RoadMapPartitioner roadMapGroupPartitioner(DataSource dataSource,
+            @Value("#{jobParameters['requestDate']}") String requestDate,
+            @Value("#{jobParameters['baseDirectory']}") String baseDirectory) {
+        RoadMapPartitioner partitioner = new RoadMapPartitioner(requestDate, baseDirectory, true);
+        partitioner.setDataSource(dataSource);
+        return partitioner;
+    }
+
+    @Bean
+    public Step roadMapGroupStep(@Qualifier(ROAD_MAP_SLAVE_STEP_KEY) Step slave,
+            @Qualifier(ROAD_MAP_TASK_EXECUTOR) ThreadPoolTaskExecutor executor,
+            @Qualifier("roadMapGroupPartitioner") RoadMapPartitioner partitioner) {
+        return new StepBuilder("roadMapGroupStep", jobRepository)
+                .partitioner(ROAD_MAP_SLAVE_STEP_KEY, partitioner)
+                .step(slave).gridSize(4).taskExecutor(executor).build();
+    }
+
     @Bean(ROAD_MAP_MASTER_STEP_KEY)
-    public Step roadMapMasterStep(@Qualifier(ROAD_MAP_SLAVE_STEP_KEY) Step roadMapSlaveStep, @Qualifier(ROAD_MAP_TASK_EXECUTOR)ThreadPoolTaskExecutor executor, RoadMapPartitioner partitioner) {
+    public Step roadMapMasterStep(@Qualifier(ROAD_MAP_SLAVE_STEP_KEY) Step roadMapSlaveStep, @Qualifier(ROAD_MAP_TASK_EXECUTOR)ThreadPoolTaskExecutor executor, @Qualifier("roadMapPartitioner") RoadMapPartitioner partitioner) {
         return new StepBuilder(ROAD_MAP_MASTER_STEP_KEY, jobRepository)
                 .partitioner(ROAD_MAP_SLAVE_STEP_KEY,partitioner)
                 .step(roadMapSlaveStep)

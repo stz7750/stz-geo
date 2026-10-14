@@ -46,6 +46,7 @@ public class RoadMapPartitioner extends BasePartitioner {
     
     private final String requestDate;
     private final String baseDirectory;
+    private final boolean buildingGroup;
 
 
     @Override
@@ -95,7 +96,10 @@ public class RoadMapPartitioner extends BasePartitioner {
                 throw new IllegalStateException("지역 디렉터리에 접근할 수 없습니다: " + directory);
             }
             
-            for (ShpType type : ShpType.values()) {
+            for (ShpType type : List.of(ShpType.TL_SPBD_BULD, ShpType.TL_SPBD_EQB,
+                    ShpType.TL_SPBD_ENTRC, ShpType.TL_KODIS_BAS, ShpType.TL_SCCO_CTPRVN,
+                    ShpType.TL_SCCO_SIG, ShpType.TL_SCCO_EMD, ShpType.TL_SCCO_LI)) {
+                if ((type == ShpType.TL_SPBD_EQB) != buildingGroup) continue;
                 Path shpFile = directory.resolve(type.getName() + ".shp");
                 /*Path shxFile = directory.resolve(type.getName() + ".shx");
                 Path dbfFile = directory.resolve(type.getName() + ".dbf");*/

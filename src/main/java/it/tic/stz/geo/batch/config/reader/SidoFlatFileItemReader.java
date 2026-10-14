@@ -45,6 +45,7 @@ public class SidoFlatFileItemReader {
                 .name("flatfileReader")
                 .resource(new FileUrlResource(filePath))
                 .encoding(fileType.encoding())
+                .comments("#", "No Data")
                 .linesToSkip(fileType.linesToSkip())
                 .saveState(true)
                 .delimited().delimiter(fileType.delimiter())

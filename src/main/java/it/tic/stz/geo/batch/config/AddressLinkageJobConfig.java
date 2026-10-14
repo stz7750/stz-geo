@@ -72,8 +72,8 @@ public class AddressLinkageJobConfig {
     
     @Bean
     @StepScope
-    public AddressLinkagePartitioner addressLinkagePartitioner(@Value("${address.linkage.download-directory}") String downloadDirectory, @Value("#{jobParameters['requestDate']}") String requestDate) {
-        return new AddressLinkagePartitioner(Path.of(downloadDirectory).resolve(requestDate).toString());
+    public AddressLinkagePartitioner addressLinkagePartitioner(@Value("${address.linkage.download-directory}") String downloadDirectory, @Value("#{jobParameters['requestDate']}") String requestDate, @Value("#{jobParameters['baseDirectory']}") String baseDirectory) {
+        return new AddressLinkagePartitioner(baseDirectory == null || baseDirectory.isBlank() ? Path.of(downloadDirectory).resolve(requestDate).toString() : baseDirectory);
     }
 
     @Bean(LINKAGE_STEP_MASTER_KEY)
@@ -98,8 +98,8 @@ public class AddressLinkageJobConfig {
     }
     @Bean
     @StepScope
-    public AddressLinkagePartitioner addressLinkageTextPartitioner(@Value("${address.linkage.download-directory}") String downloadDirectory, @Value("#{jobParameters['requestDate']}") String requestDate) {
-        return new AddressLinkagePartitioner(Path.of(downloadDirectory).resolve(requestDate).toString(), ".txt");
+    public AddressLinkagePartitioner addressLinkageTextPartitioner(@Value("${address.linkage.download-directory}") String downloadDirectory, @Value("#{jobParameters['requestDate']}") String requestDate, @Value("#{jobParameters['baseDirectory']}") String baseDirectory) {
+        return new AddressLinkagePartitioner(baseDirectory == null || baseDirectory.isBlank() ? Path.of(downloadDirectory).resolve(requestDate).toString() : baseDirectory, ".txt");
     }
 
     @Bean

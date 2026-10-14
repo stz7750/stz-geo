@@ -107,14 +107,19 @@ public class GisController {
     public Long linkageImport(@RequestBody StzMap params) throws Exception {
         String requestDate = params.getString("requestDate");
         if (requestDate == null || !requestDate.matches("[0-9]{8}")) throw new ApiException(ExceptionMessage.INVALID_PARAMETER, "requestDate는 yyyyMMdd 형식이어야 합니다.");
-        JobParameters parameters = new JobParametersBuilder().addString("requestDate", requestDate).toJobParameters();
-        return jobOperator.start(linkageJob, parameters).getId();
+        JobParametersBuilder builder = new JobParametersBuilder().addString("requestDate", requestDate);
+        String baseDirectory = params.getString("baseDirectory");
+        if (!baseDirectory.isBlank()) builder.addString("baseDirectory", baseDirectory);
+        String importRun = params.getString("importRun");
+        if (!importRun.isBlank()) builder.addString("importRun", importRun);
+        return jobOperator.start(linkageJob, builder.toJobParameters()).getId();
     }
 
     @Operation(summary = "ASDClient 다운로드 요청", description = "주소자료 다운로드와 압축 해제 후 자료 기준일별 연계 배치를 시작합니다.")
     @PostMapping("/download")
-    public StzMap download(@Parameter(description = "dataCode가 비어 있으면 활성화된 전체 자료를 다운로드합니다.") @RequestBody(required = false) RoadAssetParam params) {
-        return addressLinkageService.download(params);
+    public StzMap download(@Parameter(description = "dataCode가 비어 있으면 tb_road_assets의 전체 자료 코드를 각 date_type과 요청 기간으로 다운로드하고 배치를 실행합니다.") @RequestBody(required = false) RoadAssetParam params,
+            @Parameter(description = "전체자료 재적재 후 변동분을 다시 반영할 때 사용하는 실행 구분값") @RequestParam(required = false) String importRun) {
+        return addressLinkageService.download(params, importRun);
     }
     
     @Operation(summary = "업체 정보 API", description = "공공데이터 포털 업체(음식점) API 호출 후 디비 적재")

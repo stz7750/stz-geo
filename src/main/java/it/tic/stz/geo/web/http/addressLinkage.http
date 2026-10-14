@@ -12,3 +12,22 @@ Content-Type: application/json
 {
   "requestDate": "{{requestDate}}"
 }
+
+
+### 최초 SHP 적재 (건물·건물군·출입구·경계·기초구역)
+POST {{host}}/geo/road/update
+Content-Type: application/json
+
+{
+  "baseDirectory": "/Volumes/Public",
+  "requestDate": "20261008"
+}
+
+### 최초 TXT 전체분 적재 (준비된 80개 TXT 파일)
+POST {{host}}/geo/linkage/import
+Content-Type: application/json
+
+{
+  "baseDirectory": "/Volumes/Public/address-baseline/20260930",
+  "requestDate": "20260930"
+}
