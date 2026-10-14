@@ -7,12 +7,14 @@ import it.tic.stz.geo.common.util.RestaurantDataConverter;
 import it.tic.stz.geo.common.util.StzMap;
 import it.tic.stz.geo.web.client.DataGoClient;
 import it.tic.stz.geo.web.mapper.RestaurantMapper;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.time.format.ResolverStyle;
 import java.util.ArrayList;
@@ -26,6 +28,8 @@ public class RestaurantSyncService {
     private final DataGoClient client;
     private final RestaurantMapper mapper;
     private final String serviceKey;
+    
+    private static final ZoneId ZONE = ZoneId.of("Asia/Seoul");
 
     public RestaurantSyncService(DataGoClient client, RestaurantMapper mapper,
                                  @Value("${data-go.apiKey}") String serviceKey) {
@@ -47,6 +51,16 @@ public class RestaurantSyncService {
         } catch (RuntimeException e) {
             throw new IllegalArgumentException("조회 기간은 유효한 yyyyMMddHHmmss이며 시작이 종료보다 빨라야 합니다.");
         }
+    }
+    
+    public int importRestaurant() {
+        StzMap history = mapper.getRestaurantHist();
+        LocalDateTime from = history == null
+                ? LocalDateTime.now(ZONE).minusWeeks(1).withNano(0)
+                : LocalDateTime.parse(history.getString("returnedAt"), FORMAT);
+        LocalDateTime before = from.plusWeeks(1);
+        StzMap result = sync(from.format(FORMAT), before.format(FORMAT), 100);
+        return Math.toIntExact(result.getLong("totalCount"));
     }
 
     @BatchHistory(type = BatchHistoryType.API, value = "음식점 변동 데이터 동기화", targetTable = "general_restaurants")
