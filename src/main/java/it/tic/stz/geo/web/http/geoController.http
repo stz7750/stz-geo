@@ -47,3 +47,5 @@ Content-Type: application/json
   "toDate": "20261014"
 }
 
+### 배치 종료
+POST http://localhost:7750/geo/jobs/126/stop
