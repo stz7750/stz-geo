@@ -13,9 +13,15 @@ pipeline {
             }
         }
 
+        stage('Build') {
+            steps {
+                sh 'sh gradlew clean bootJar --no-daemon'
+            }
+        }
+
         stage('Deploy') {
             steps {
-                sh 'docker compose -p stz-geo -f compose.yaml up -d --build'
+                sh 'docker compose -p stz-geo -f docker-compose.yaml up -d --build'
             }
         }
     }
