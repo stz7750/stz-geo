@@ -21,7 +21,9 @@
 		"pagination": "Search result pages",
 		"previous": "Previous",
 		"next": "Next",
-		"page": "Page {{page}}"
+		"page": "Page {{page}}",
+		"results": "Search results",
+		"closeResults": "Close search results"
 	},
 	"map": {
 		"standard": "Standard map",

@@ -21,7 +21,9 @@
 		"pagination": "検索結果のページ",
 		"previous": "前へ",
 		"next": "次へ",
-		"page": "{{page}}ページ"
+		"page": "{{page}}ページ",
+		"results": "検索結果",
+		"closeResults": "検索結果を閉じる"
 	},
 	"map": {
 		"standard": "標準地図",
