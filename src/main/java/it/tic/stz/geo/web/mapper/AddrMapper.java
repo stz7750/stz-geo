@@ -46,6 +46,7 @@ public interface AddrMapper {
                         SELECT adr_mng_no
                         FROM public.th_sgco_rnadr_mst
                         WHERE road_addr_search ILIKE '%' || #{search} || '%'
+                        OR building_name ILIKE '%' || #{search} || '%'
                     )
                 ORDER BY 
                     address_id, road_addr, jibun
