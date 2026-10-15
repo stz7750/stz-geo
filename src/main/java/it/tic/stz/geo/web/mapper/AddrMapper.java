@@ -42,7 +42,7 @@ public interface AddrMapper {
                 FROM
                     vw_address
                 WHERE 
-                    road_addr ILIKE '%' || #{search} || '%'
+                    regexp_replace(road_addr, '[[:space:]]+', '', 'g') ILIKE '%' || regexp_replace(#{search}, '[[:space:]]+', '', 'g') || '%'
                 ORDER BY 
                     address_id, road_addr, jibun
                 LIMIT #{size}
