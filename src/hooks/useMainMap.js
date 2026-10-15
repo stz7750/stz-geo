@@ -9,14 +9,15 @@ import { useCallback, useEffect, useRef } from 'react';
 import Attribution from 'ol/control/Attribution.js';
 import i18n from '@/i18n';
 import createMainMap from '@/utils/createMainMap';
+import { useMapStore } from '@/store/map/useMapStore';
 
 export default function useMainMap() {
 	const mapTarget = useRef(null);
-	const mapRef = useRef(null);
+	const setMap = useMapStore(state => state.setMap);
 	const markerRef = useRef(null);
 
 	const focusAddress = useCallback(address => {
-		const map = mapRef.current;
+		const map = useMapStore.getState().map;
 		const source = markerRef.current;
 		source?.clear();
 		const coordinates = addressCoordinates(address);
@@ -38,7 +39,7 @@ export default function useMainMap() {
 				}),
 			})
 		);
-		mapRef.current = map;
+		setMap(map);
 		markerRef.current = marker;
 		const updateAttribution = () => {
 			map.getControls()
@@ -53,10 +54,10 @@ export default function useMainMap() {
 		return () => {
 			i18n.off('languageChanged', updateAttribution);
 			resizeObserver.disconnect();
-			mapRef.current = null;
+			if (useMapStore.getState().map === map) setMap(null);
 			markerRef.current = null;
 			map.dispose();
 		};
-	}, []);
+	}, [setMap]);
 	return { mapTarget, focusAddress };
 }

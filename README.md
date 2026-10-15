@@ -37,7 +37,7 @@ yarn install
 - [pages](/src/pages) : 사용자 페이지
 - [routes](/src/routes) : 페이지 라우터 지정. 현재 `/` 경로에서 지도 페이지를 표시하며, profile에 따른 분기는 아직 구현되어 있지 않습니다.
 - [services](/src/services) : API 연동 코드 (주소 검색: `GET /geo/address`, `search`·`page`·`size` 전달) 
-- [store](/src/store) : Redux 혹은 Zustand 등의 전역 상태 관리 코드 (현재 라이브러리 미설치)
+- [store](/src/store) : Zustand 전역 상태 관리 코드 (`map/useMapStore.js`에서 지도 객체 공유)
 - [utils](/src/utils) : ts 또는 js helper method 
 
 새로운 도메인 기능을 추가할 때는 assets, hooks, utils를 제외한 디렉토리를 도메인별로 나누십쇼. 공통 UI와 전체 화면 레이아웃은 components/ui, components/layout에 둡니다.
