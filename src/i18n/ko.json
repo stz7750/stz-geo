@@ -5,14 +5,23 @@
 	},
 	"search": {
 		"title": "주소 검색",
-		"description": "도로명 또는 지번으로 위치를 찾아보세요.",
+		"description": "도로명주소로 위치를 찾아보세요.",
 		"inputLabel": "검색할 주소",
 		"placeholder": "주소를 입력하세요",
-		"example": "예: 세종대로 110, 역삼동 737",
-		"pendingTitle": "검색 기능 준비 중",
+		"example": "예: 천중로42길 68",
 		"emptyTitle": "찾고 싶은 곳이 있나요?",
-		"pendingDescription": "주소 검색은 곧 연결될 예정입니다.",
-		"emptyDescription": "주소를 입력하면 검색 결과가 여기에 표시됩니다."
+		"emptyDescription": "주소를 입력하면 검색 결과가 여기에 표시됩니다.",
+		"loading": "주소를 검색하고 있어요…",
+		"error": "검색에 실패했어요. 잠시 후 다시 시도해 주세요.",
+		"resultCount": "검색 결과 {{count}}건",
+		"noResults": "검색 결과가 없어요",
+		"tryAnother": "다른 도로명주소로 검색해 보세요.",
+		"postalCode": "우편번호",
+		"noCoordinates": "좌표 정보가 없어 지도에 표시할 수 없어요.",
+		"pagination": "검색 결과 페이지",
+		"previous": "이전",
+		"next": "다음",
+		"page": "{{page}}페이지"
 	},
 	"map": {
 		"standard": "일반지도",

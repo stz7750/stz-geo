@@ -36,7 +36,7 @@ yarn install
 - [hooks](/src/hooks) : React Custom hooks
 - [pages](/src/pages) : 사용자 페이지
 - [routes](/src/routes) : 페이지 라우터 지정. 현재 `/` 경로에서 지도 페이지를 표시하며, profile에 따른 분기는 아직 구현되어 있지 않습니다.
-- [services](/src/services) : API 연동 코드 (현재 구현 예정) 
+- [services](/src/services) : API 연동 코드 (주소 검색: `GET /geo/address`, `search`·`page`·`size` 전달) 
 - [store](/src/store) : Redux 혹은 Zustand 등의 전역 상태 관리 코드 (현재 라이브러리 미설치)
 - [utils](/src/utils) : ts 또는 js helper method 
 

@@ -5,14 +5,23 @@
 	},
 	"search": {
 		"title": "Address search",
-		"description": "Find a location by street address or lot number.",
+		"description": "Find a location by its Korean road-name address.",
 		"inputLabel": "Address to search",
 		"placeholder": "Enter an address",
-		"example": "e.g. 110 Sejong-daero, Yeoksam-dong 737",
-		"pendingTitle": "Search coming soon",
+		"example": "e.g. 천중로42길 68",
 		"emptyTitle": "Looking for a place?",
-		"pendingDescription": "Address search will be available soon.",
-		"emptyDescription": "Enter an address to see search results here."
+		"emptyDescription": "Enter an address to see search results here.",
+		"loading": "Searching addresses…",
+		"error": "Search failed. Please try again shortly.",
+		"resultCount": "{{count}} results",
+		"noResults": "No addresses found",
+		"tryAnother": "Try a different Korean road-name address.",
+		"postalCode": "Postal code",
+		"noCoordinates": "No coordinates available for this address.",
+		"pagination": "Search result pages",
+		"previous": "Previous",
+		"next": "Next",
+		"page": "Page {{page}}"
 	},
 	"map": {
 		"standard": "Standard map",

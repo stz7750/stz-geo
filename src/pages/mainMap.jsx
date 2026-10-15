@@ -7,25 +7,34 @@ import SearchSidebar from '@/components/layout/SearchSidebar';
 import ThemeSwitch from '@/components/ThemeSwitch';
 import useMainMap from '@/hooks/useMainMap';
 import useTheme from '@/hooks/useTheme';
+import useAddressSearch from '@/hooks/useAddressSearch';
+import { addressCoordinates } from '@/utils/addressCoordinates';
 
 function MainMap() {
 	const { t } = useTranslation();
-	const mapTarget = useMainMap();
+	const { mapTarget, focusAddress } = useMainMap();
 	const { theme, setTheme } = useTheme();
 	const [sidebarOpen, setSidebarOpen] = useState(true);
-	const [query, setQuery] = useState('');
-	const [submitted, setSubmitted] = useState(false);
+	const [selected, setSelected] = useState(null);
+	const addressSearch = useAddressSearch(addresses => {
+		const first = addresses.find(address => addressCoordinates(address));
+		setSelected(first ?? null);
+		focusAddress(first);
+	});
 
 	function handleSearch(event) {
 		event.preventDefault();
-		if (query.trim()) setSubmitted(true);
+		addressSearch.search();
+	}
+
+	function selectAddress(address) {
+		setSelected(address);
+		focusAddress(address);
 	}
 
 	return (
 		<main className="theme-surface flex h-dvh w-full overflow-hidden bg-background text-foreground">
-			{sidebarOpen && (
-				<SearchSidebar query={query} setQuery={setQuery} submitted={submitted} setSubmitted={setSubmitted} onSearch={handleSearch} />
-			)}
+			{sidebarOpen && <SearchSidebar {...addressSearch} selected={selected} onSelect={selectAddress} onSearch={handleSearch} />}
 			<section className="relative flex min-w-0 flex-1 flex-col gap-3 p-3 pl-8 sm:p-4 sm:pl-8" aria-label={t('map.region')}>
 				<Button
 					variant="outline"

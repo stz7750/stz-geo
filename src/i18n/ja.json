@@ -5,14 +5,23 @@
 	},
 	"search": {
 		"title": "住所検索",
-		"description": "道路名または地番で場所を検索できます。",
+		"description": "道路名住所で場所を検索できます。",
 		"inputLabel": "検索する住所",
 		"placeholder": "住所を入力してください",
-		"example": "例：世宗大路110、駅三洞737",
-		"pendingTitle": "検索機能を準備中",
+		"example": "例：천중로42길 68",
 		"emptyTitle": "どこをお探しですか？",
-		"pendingDescription": "住所検索機能は近日公開予定です。",
-		"emptyDescription": "住所を入力すると、ここに検索結果が表示されます。"
+		"emptyDescription": "住所を入力すると、ここに検索結果が表示されます。",
+		"loading": "住所を検索しています…",
+		"error": "検索に失敗しました。しばらくしてから再試行してください。",
+		"resultCount": "検索結果 {{count}}件",
+		"noResults": "検索結果がありません",
+		"tryAnother": "別の道路名住所で検索してください。",
+		"postalCode": "郵便番号",
+		"noCoordinates": "座標がないため地図に表示できません。",
+		"pagination": "検索結果のページ",
+		"previous": "前へ",
+		"next": "次へ",
+		"page": "{{page}}ページ"
 	},
 	"map": {
 		"standard": "標準地図",
