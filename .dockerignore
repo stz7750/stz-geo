@@ -1,0 +1,12 @@
+.git
+.idea
+.vscode
+node_modules
+dist
+.yarn
+.pnp.*
+.env
+.env.*
+*.log
+*.iml
+.DS_Store
