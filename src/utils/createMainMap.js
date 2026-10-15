@@ -1,3 +1,4 @@
+import i18n from '@/i18n';
 import Map from 'ol/Map.js';
 import View from 'ol/View.js';
 import TileLayer from 'ol/layer/Tile.js';
@@ -9,12 +10,12 @@ import 'ol/ol.css';
 export default function createMainMap(target) {
 	const url = import.meta.env.VITE_BASE_MAP;
 	if (!url) {
-		throw new Error('VITE_BASE_MAP 환경변수를 설정해 주세요.');
+		throw new Error(i18n.t('map.missingUrl'));
 	}
 
 	return new Map({
 		target,
-		controls: defaultControls({ zoom: false, rotate: false }),
+		controls: defaultControls({ zoom: false, rotate: false, attributionOptions: { tipLabel: i18n.t('map.attributions') } }),
 		layers: [
 			new TileLayer({
 				source: new XYZ({
