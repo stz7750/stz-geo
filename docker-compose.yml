@@ -1,8 +1,19 @@
 services:
   frontend:
+    image: stz-geo-front
+    container_name: stz-geo-front
     build:
       context: .
       dockerfile: Dockerfile
     ports:
-      - "${APP_PORT:-8080}:80"
+      - "${APP_PORT:-2361}:2361"
     restart: unless-stopped
+    stop_grace_period: 60s
+    environment:
+      TZ: Asia/Seoul
+    networks:
+      - stz-network
+
+networks:
+  stz-network:
+    external: true

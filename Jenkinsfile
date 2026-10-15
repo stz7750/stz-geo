@@ -8,7 +8,7 @@ pipeline {
     parameters {
         string(name: 'NODEJS_TOOL', defaultValue: 'NodeJS22', description: 'Jenkins Tools에 등록된 NodeJS 도구 이름 (Node 22.12+ 및 Corepack 필요)')
         string(name: 'COMPOSE_PROJECT_NAME', defaultValue: 'stz-atlas', description: '같은 배포에 계속 사용할 Compose 프로젝트 이름')
-        string(name: 'APP_PORT', defaultValue: '8080', description: '배포 서버에서 사용할 HTTP 포트')
+        string(name: 'APP_PORT', defaultValue: '2361', description: '배포 서버에서 사용할 HTTP 포트')
     }
 
     environment {
