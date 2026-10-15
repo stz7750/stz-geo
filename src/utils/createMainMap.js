@@ -25,8 +25,8 @@ export default function createMainMap(target) {
 			}),
 		],
 		view: new View({
-			center: fromLonLat([127.5, 36.5]),
-			zoom: 7,
+			center: fromLonLat([127.035, 37.505]),
+			zoom: 13,
 			minZoom: 6,
 			maxZoom: 19,
 		}),
