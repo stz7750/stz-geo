@@ -3,10 +3,6 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-      args:
-        VITE_BASE_API: ${VITE_BASE_API:?Set VITE_BASE_API in .env}
-        VITE_BASE_MAP: ${VITE_BASE_MAP:?Set VITE_BASE_MAP in .env}
-        VITE_BASE_SATELITE_MAP: ${VITE_BASE_SATELITE_MAP:-}
     ports:
       - "${APP_PORT:-8080}:80"
     restart: unless-stopped
