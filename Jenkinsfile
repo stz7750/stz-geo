@@ -21,7 +21,7 @@ pipeline {
 
         stage('react-build') {
             steps {
-                nodejs(nodeJSInstallationName: params.NODEJS_TOOL.trim()) {
+                nodejs(nodeJSInstallationName: params.NODEJS_TOOL?.trim() ?: 'NodeJS22') {
                     withCredentials([file(credentialsId: params.ENV_FILE_CREDENTIALS_ID.trim(), variable: 'BUILD_ENV_FILE')]) {
                         sh '''
                             set -e
