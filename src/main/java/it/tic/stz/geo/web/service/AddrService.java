@@ -21,6 +21,7 @@ import it.tic.stz.geo.web.exception.ApiException;
 import it.tic.stz.geo.web.exception.ExceptionMessage;
 import it.tic.stz.geo.web.mapper.AddrMapper;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -30,7 +31,8 @@ import java.util.List;
 public class AddrService {
     
     private final AddrMapper addrMapper;
-    
+    @Cacheable(unless = "#result == null", value = "getAddr" , key = "#search + ':' + #page + ':' + #size", 
+            condition = "#search != null && !#search.isBlank() && #page >= 1 && #size >= 1")
     public List<StzMap> getAddr(String search, int page, int size) {
         if (search == null || search.isBlank()) throw new ApiException(ExceptionMessage.INVALID_PARAMETER, "검색어를 입력해주세요.");
         if (page < 1 || size < 1) throw new ApiException(ExceptionMessage.INVALID_PARAMETER, "page와 size는 1 이상이어야 합니다.");
