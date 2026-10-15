@@ -31,6 +31,8 @@ import org.springframework.http.server.ServerHttpRequest;
 import org.springframework.http.server.ServerHttpResponse;
 import org.springframework.http.server.ServletServerHttpResponse;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.MissingServletRequestParameterException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseBodyAdvice;
 
@@ -82,5 +84,11 @@ public class GlobalController implements ResponseBodyAdvice<Object> {
     public ApiResponse<Void> handleException(ApiException exception, HttpServletResponse response) {
         response.setStatus(exception.getCode());
         return ApiResponse.error(exception.getCode(), exception.getMessage());
+    }
+
+    @ExceptionHandler({MissingServletRequestParameterException.class, MethodArgumentTypeMismatchException.class})
+    public ApiResponse<Void> handleRequestParameterException(Exception exception, HttpServletResponse response) {
+        response.setStatus(ExceptionMessage.INVALID_PARAMETER.getCode());
+        return ApiResponse.error(ExceptionMessage.INVALID_PARAMETER.getCode(), ExceptionMessage.INVALID_PARAMETER.getMessage());
     }
 }

@@ -21,6 +21,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.info.Info;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import it.tic.stz.geo.web.service.AddrService;
 import it.tic.stz.geo.web.service.AddressLinkageService;
 import it.tic.stz.geo.batch.domain.RoadAsset.RoadAssetParam;
 import it.tic.stz.geo.common.util.StzMap;
@@ -36,6 +37,8 @@ import org.springframework.batch.core.launch.*;
 import org.springframework.batch.core.repository.JobRepository;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @OpenAPIDefinition(
         info = @Info(title = "GEO API 명세서",
@@ -55,10 +58,12 @@ public class GisController {
     private final JobRepository jobRepository;
     private final AddressLinkageService addressLinkageService;
     private final RestaurantSyncService restaurantSyncService;
+    private final AddrService addrService;
     
     
     
-    public GisController(JobOperator jobOperator, @Qualifier("geoJob") Job geoJob, @Qualifier("flatfileJob") Job flatfileJob, @Qualifier("roadMapJobKey") Job roadMapJob, @Qualifier("linkageJobKey") Job linkageJob, JobRepository jobRepository, AddressLinkageService addressLinkageService, RestaurantSyncService restaurantSyncService) {
+    public GisController(JobOperator jobOperator, @Qualifier("geoJob") Job geoJob, @Qualifier("flatfileJob") Job flatfileJob, @Qualifier("roadMapJobKey") Job roadMapJob, @Qualifier("linkageJobKey") Job linkageJob,
+                         JobRepository jobRepository, AddressLinkageService addressLinkageService, RestaurantSyncService restaurantSyncService, AddrService addrService) {
         this.jobOperator = jobOperator;
         this.geoJob = geoJob;
         this.flatfileJob = flatfileJob;
@@ -67,12 +72,21 @@ public class GisController {
         this.jobRepository = jobRepository;
         this.addressLinkageService = addressLinkageService;
         this.restaurantSyncService = restaurantSyncService;
+        this.addrService = addrService;
     }
     
     @Operation(summary = "서버 상태 값 체크", description = "클라이언트 측에서 서버 상태 값을 확인하는 API")
     @GetMapping("status")
     public String getServerStatus() {
         return "Welcome My Service";
+    }
+    
+    @Operation(summary = "주소 검색", description = "클라이언트 측에서 검색한 주소와 매칭되는 관련 주소 리턴 API")
+    @GetMapping("/address")
+    public List<StzMap> getAddr(@RequestParam String search,
+        @RequestParam(defaultValue = "1") int page,
+        @RequestParam(defaultValue = "20") int size) {
+        return addrService.getAddr(search, page, size);
     }
     
     @Deprecated

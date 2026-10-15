@@ -81,27 +81,28 @@ public class RoadMapItemWriter {
                 ), dong AS (
                     INSERT INTO public.ti_sgco_rnadr_dong
                         (adr_mng_no, sig_cd, rn_cd, buld_se_cd, buld_mnnm,
-                         buld_slno, bul_man_no, eqb_man_sn, bd_mgt_sn, geom)
+                         buld_slno, bul_man_no, eqb_man_sn, bd_mgt_sn, bul_eng_nm, geom)
                     SELECT adr_mng_no, :sigCd, :rnCd, :buldSeCd, :buldMnnm,
-                        :buldSlno, :bulManNo, :eqbManSn, :bdMgtSn, geom
+                        :buldSlno, :bulManNo, :eqbManSn, :bdMgtSn, :bulEngNm, geom
                     FROM building WHERE :eqbManSn > 0
                     ON CONFLICT (adr_mng_no, bd_mgt_sn) DO UPDATE SET
                         sig_cd = EXCLUDED.sig_cd, rn_cd = EXCLUDED.rn_cd,
                         buld_se_cd = EXCLUDED.buld_se_cd, buld_mnnm = EXCLUDED.buld_mnnm,
                         buld_slno = EXCLUDED.buld_slno, bul_man_no = EXCLUDED.bul_man_no,
-                        eqb_man_sn = EXCLUDED.eqb_man_sn, geom = EXCLUDED.geom
+                        eqb_man_sn = EXCLUDED.eqb_man_sn, bul_eng_nm = EXCLUDED.bul_eng_nm, geom = EXCLUDED.geom
                 )
                 INSERT INTO public.ti_sgco_rnadr_mst
                     (adr_mng_no, sig_cd, rn_cd, buld_se_cd, buld_mnnm,
-                     buld_slno, bul_man_no, eqb_man_sn, effect_de, geom)
+                     buld_slno, bul_man_no, eqb_man_sn, effect_de, bul_eng_nm, geom)
                 SELECT adr_mng_no, :sigCd, :rnCd, :buldSeCd, :buldMnnm,
                     :buldSlno, CASE WHEN :eqbManSn > 0 THEN 0 ELSE :bulManNo END,
-                    :eqbManSn, :ntfcDe, geom FROM building
+                    :eqbManSn, :ntfcDe, :bulEngNm, geom FROM building
                 ON CONFLICT (adr_mng_no) DO UPDATE SET
                     sig_cd = EXCLUDED.sig_cd, rn_cd = EXCLUDED.rn_cd,
                     buld_se_cd = EXCLUDED.buld_se_cd, buld_mnnm = EXCLUDED.buld_mnnm,
                     buld_slno = EXCLUDED.buld_slno, bul_man_no = EXCLUDED.bul_man_no,
                     eqb_man_sn = EXCLUDED.eqb_man_sn, effect_de = EXCLUDED.effect_de,
+                    bul_eng_nm = EXCLUDED.bul_eng_nm,
                     geom = EXCLUDED.geom
                 """;
 
