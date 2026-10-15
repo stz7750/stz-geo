@@ -1,0 +1,34 @@
+{
+	"app": {
+		"name": "Atlas",
+		"home": "Atlas ホーム"
+	},
+	"search": {
+		"title": "住所検索",
+		"description": "道路名または地番で場所を検索できます。",
+		"inputLabel": "検索する住所",
+		"placeholder": "住所を入力してください",
+		"example": "例：世宗大路110、駅三洞737",
+		"pendingTitle": "検索機能を準備中",
+		"emptyTitle": "どこをお探しですか？",
+		"pendingDescription": "住所検索機能は近日公開予定です。",
+		"emptyDescription": "住所を入力すると、ここに検索結果が表示されます。"
+	},
+	"map": {
+		"standard": "標準地図",
+		"region": "地図エリア",
+		"background": "背景地図",
+		"closeSidebar": "サイドバーを閉じる",
+		"openSidebar": "サイドバーを開く",
+		"attributions": "地図の出典",
+		"missingUrl": "環境変数 VITE_BASE_MAP を設定してください。"
+	},
+	"theme": {
+		"label": "テーマを選択",
+		"dark": "ダーク",
+		"light": "ホワイト"
+	},
+	"language": {
+		"label": "言語を選択"
+	}
+}

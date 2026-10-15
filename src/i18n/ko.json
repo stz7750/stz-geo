@@ -1,0 +1,34 @@
+{
+	"app": {
+		"name": "Atlas",
+		"home": "Atlas 홈"
+	},
+	"search": {
+		"title": "주소 검색",
+		"description": "도로명 또는 지번으로 위치를 찾아보세요.",
+		"inputLabel": "검색할 주소",
+		"placeholder": "주소를 입력하세요",
+		"example": "예: 세종대로 110, 역삼동 737",
+		"pendingTitle": "검색 기능 준비 중",
+		"emptyTitle": "찾고 싶은 곳이 있나요?",
+		"pendingDescription": "주소 검색은 곧 연결될 예정입니다.",
+		"emptyDescription": "주소를 입력하면 검색 결과가 여기에 표시됩니다."
+	},
+	"map": {
+		"standard": "일반지도",
+		"region": "지도 영역",
+		"background": "배경지도",
+		"closeSidebar": "사이드바 닫기",
+		"openSidebar": "사이드바 열기",
+		"attributions": "지도 출처",
+		"missingUrl": "VITE_BASE_MAP 환경변수를 설정해 주세요."
+	},
+	"theme": {
+		"label": "테마 선택",
+		"dark": "다크",
+		"light": "화이트"
+	},
+	"language": {
+		"label": "언어 선택"
+	}
+}

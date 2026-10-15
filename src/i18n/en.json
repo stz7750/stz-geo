@@ -1,0 +1,34 @@
+{
+	"app": {
+		"name": "Atlas",
+		"home": "Atlas home"
+	},
+	"search": {
+		"title": "Address search",
+		"description": "Find a location by street address or lot number.",
+		"inputLabel": "Address to search",
+		"placeholder": "Enter an address",
+		"example": "e.g. 110 Sejong-daero, Yeoksam-dong 737",
+		"pendingTitle": "Search coming soon",
+		"emptyTitle": "Looking for a place?",
+		"pendingDescription": "Address search will be available soon.",
+		"emptyDescription": "Enter an address to see search results here."
+	},
+	"map": {
+		"standard": "Standard map",
+		"region": "Map area",
+		"background": "Basemap",
+		"closeSidebar": "Close sidebar",
+		"openSidebar": "Open sidebar",
+		"attributions": "Map attribution",
+		"missingUrl": "Please configure the VITE_BASE_MAP environment variable."
+	},
+	"theme": {
+		"label": "Choose theme",
+		"dark": "Dark",
+		"light": "White"
+	},
+	"language": {
+		"label": "Choose language"
+	}
+}
