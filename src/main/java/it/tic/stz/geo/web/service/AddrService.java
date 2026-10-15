@@ -36,6 +36,6 @@ public class AddrService {
         if (page < 1 || size < 1) throw new ApiException(ExceptionMessage.INVALID_PARAMETER, "page와 size는 1 이상이어야 합니다.");
 
         long offset = (long) (page - 1) * size;
-        return addrMapper.selectAddr(search.trim(), size, offset);
+        return addrMapper.selectAddr(search.replaceAll("\\s+", ""), size, offset);
     }
 }
