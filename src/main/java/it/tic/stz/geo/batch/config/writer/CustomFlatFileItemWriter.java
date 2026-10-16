@@ -66,7 +66,7 @@ public class CustomFlatFileItemWriter {
                             String value = item.getString(field);
                             if (List.of("floorSn", "hoSn", "hoSuffixSn").contains(field) && value.isBlank()) value = "0";
                             if (fileType.keyFields().contains(field) && value.isBlank()) throw new IllegalArgumentException("TXT 식별키가 비어 있습니다: " + field);
-                            parameters.addValue(field, value);
+                            parameters.addValue(field, item.get(field) == null ? null : value);
                         }
                     }
                     return parameters;
@@ -94,7 +94,7 @@ public class CustomFlatFileItemWriter {
     private String addressSql(FlatFileType type) {
         List<String> keys = type.keyFields().stream().map(CaseUtil::convert2SnakeCase).toList();
         List<String> columns = type.ToDbFieldNames();
-        String updates = columns.stream().filter(column -> !keys.contains(column)).map(column -> column + " = EXCLUDED." + column).collect(Collectors.joining(", "));
+        String updates = columns.stream().filter(column -> !keys.contains(column)).map(column -> column + " = COALESCE(EXCLUDED." + column + ", " + type.tableName() + "." + column + ")").collect(Collectors.joining(", "));
         return SqlBuilder.insert(type.tableName()).columns(columns).values(type.toDbFieldParamNames()).suffix("ON CONFLICT (" + String.join(", ", keys) + ") DO UPDATE SET " + updates).build();
     }
 

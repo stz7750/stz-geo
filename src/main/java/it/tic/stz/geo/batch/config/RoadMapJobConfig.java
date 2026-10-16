@@ -63,8 +63,37 @@ public class RoadMapJobConfig {
     @Bean(ROAD_MAP_JOB_KEY)
     public Job roadMapJob(@Qualifier(ROAD_MAP_MASTER_STEP_KEY) Step roadMapMasterStep, @Qualifier("roadMapGroupStep") Step roadMapGroupStep, DataSource dataSource) {
         Step prepare = new StepBuilder("roadMapPrepareStep", jobRepository)
+                .allowStartIfComplete(true)
                 .tasklet((contribution, context) -> {
-                    new JdbcTemplate(dataSource).execute("CREATE INDEX IF NOT EXISTS idx_rnadr_mst_building_group ON public.ti_sgco_rnadr_mst (sig_cd, eqb_man_sn)");
+                    JdbcTemplate jdbc = new JdbcTemplate(dataSource);
+                    for (String table : java.util.List.of("ti_sgco_rnadr_mst", "ti_sgco_rnadr_dong")) {
+                        jdbc.execute("ALTER TABLE public." + table + " " + """
+                                ADD COLUMN IF NOT EXISTS bdtyp_cd text,
+                                ADD COLUMN IF NOT EXISTS bd_mgt_sn text,
+                                ADD COLUMN IF NOT EXISTS bsi_int_sn bigint,
+                                ADD COLUMN IF NOT EXISTS bsi_zon_no text,
+                                ADD COLUMN IF NOT EXISTS buld_nm text,
+                                ADD COLUMN IF NOT EXISTS buld_nm_dc text,
+                                ADD COLUMN IF NOT EXISTS bul_dpn_se text,
+                                ADD COLUMN IF NOT EXISTS bul_eng_nm text,
+                                ADD COLUMN IF NOT EXISTS emd_cd text,
+                                ADD COLUMN IF NOT EXISTS gro_flo_co bigint,
+                                ADD COLUMN IF NOT EXISTS li_cd text,
+                                ADD COLUMN IF NOT EXISTS lnbr_mnnm bigint,
+                                ADD COLUMN IF NOT EXISTS lnbr_slno bigint,
+                                ADD COLUMN IF NOT EXISTS mntn_yn text,
+                                ADD COLUMN IF NOT EXISTS mvmn_de text,
+                                ADD COLUMN IF NOT EXISTS mvmn_resn text,
+                                ADD COLUMN IF NOT EXISTS mvm_res_cd text,
+                                ADD COLUMN IF NOT EXISTS ntfc_de text,
+                                ADD COLUMN IF NOT EXISTS opert_de text,
+                                ADD COLUMN IF NOT EXISTS pos_bul_nm text,
+                                ADD COLUMN IF NOT EXISTS rds_man_no bigint,
+                                ADD COLUMN IF NOT EXISTS rds_sig_cd text,
+                                ADD COLUMN IF NOT EXISTS und_flo_co bigint
+                                """);
+                    }
+                    jdbc.execute("CREATE INDEX IF NOT EXISTS idx_rnadr_mst_building_group ON public.ti_sgco_rnadr_mst (sig_cd, eqb_man_sn)");
                     return RepeatStatus.FINISHED;
                 }, tx).build();
         return new JobBuilder(ROAD_MAP_JOB_KEY, jobRepository)

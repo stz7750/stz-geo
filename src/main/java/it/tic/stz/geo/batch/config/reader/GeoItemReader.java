@@ -15,6 +15,7 @@ import org.springframework.batch.infrastructure.item.ItemStreamException;
 import org.springframework.batch.infrastructure.item.ItemStreamReader;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.Map;
 
 
@@ -23,6 +24,7 @@ public class GeoItemReader implements ItemStreamReader<StzMap> {
 
     private static final int FILE_BUFFER_SIZE = 50 * 1024 * 1024;
     private static final String READ_COUNT_KEY = "geoReader.readCount";
+    public static final String DBF_COLUMNS_KEY = "geoReader.dbfColumns";
     private long currentReadCount = 0L;
     
     private final String filePath;
@@ -47,7 +49,11 @@ public class GeoItemReader implements ItemStreamReader<StzMap> {
                     convert, encoding, FILE_BUFFER_SIZE
             );
     
-            long totalCount = dbaseFileReader.getHeader().getNumRecords();
+            var header = dbaseFileReader.getHeader();
+            ArrayList<String> columns = new ArrayList<>();
+            for (int i = 0; i < header.getNumFields(); i++) columns.add(header.getFieldName(i));
+            executionContext.put(DBF_COLUMNS_KEY, columns);
+            long totalCount = header.getNumRecords();
     
             if (savedReadCount < 0 || savedReadCount > totalCount) {
                 throw new IllegalStateException(

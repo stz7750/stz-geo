@@ -81,29 +81,60 @@ public class RoadMapItemWriter {
                 ), dong AS (
                     INSERT INTO public.ti_sgco_rnadr_dong
                         (adr_mng_no, sig_cd, rn_cd, buld_se_cd, buld_mnnm,
-                         buld_slno, bul_man_no, eqb_man_sn, bd_mgt_sn, bul_eng_nm, geom)
+                        buld_slno, bul_man_no, eqb_man_sn, bdtyp_cd, bd_mgt_sn,
+                        bsi_int_sn, bsi_zon_no, buld_nm, buld_nm_dc, bul_dpn_se,
+                        bul_eng_nm, emd_cd, gro_flo_co, li_cd, lnbr_mnnm,
+                        lnbr_slno, mntn_yn, mvmn_de, mvmn_resn, mvm_res_cd,
+                        ntfc_de, opert_de, pos_bul_nm, rds_man_no, rds_sig_cd,
+                        und_flo_co, geom)
                     SELECT adr_mng_no, :sigCd, :rnCd, :buldSeCd, :buldMnnm,
-                        :buldSlno, :bulManNo, :eqbManSn, :bdMgtSn, :bulEngNm, geom
-                    FROM building WHERE :eqbManSn > 0
+                        :buldSlno, :bulManNo, :eqbManSn, :bdtypCd, :bdMgtSn,
+                        :bsiIntSn, :bsiZonNo, :buldNm, :buldNmDc, :bulDpnSe,
+                        :bulEngNm, :emdCd, :groFloCo, :liCd, :lnbrMnnm,
+                        :lnbrSlno, :mntnYn, :mvmnDe, :mvmnResn, :mvmResCd,
+                        :ntfcDe, :opertDe, :posBulNm, :rdsManNo, :rdsSigCd,
+                        :undFloCo, geom
+                    FROM building WHERE true
                     ON CONFLICT (adr_mng_no, bd_mgt_sn) DO UPDATE SET
-                        sig_cd = EXCLUDED.sig_cd, rn_cd = EXCLUDED.rn_cd,
-                        buld_se_cd = EXCLUDED.buld_se_cd, buld_mnnm = EXCLUDED.buld_mnnm,
-                        buld_slno = EXCLUDED.buld_slno, bul_man_no = EXCLUDED.bul_man_no,
-                        eqb_man_sn = EXCLUDED.eqb_man_sn, bul_eng_nm = EXCLUDED.bul_eng_nm, geom = EXCLUDED.geom
+                        sig_cd = EXCLUDED.sig_cd, rn_cd = EXCLUDED.rn_cd, buld_se_cd = EXCLUDED.buld_se_cd,
+                        buld_mnnm = EXCLUDED.buld_mnnm, buld_slno = EXCLUDED.buld_slno, bul_man_no = EXCLUDED.bul_man_no,
+                        eqb_man_sn = EXCLUDED.eqb_man_sn, bdtyp_cd = EXCLUDED.bdtyp_cd, bsi_int_sn = EXCLUDED.bsi_int_sn,
+                        bsi_zon_no = EXCLUDED.bsi_zon_no, buld_nm = EXCLUDED.buld_nm, buld_nm_dc = EXCLUDED.buld_nm_dc,
+                        bul_dpn_se = EXCLUDED.bul_dpn_se, bul_eng_nm = EXCLUDED.bul_eng_nm, emd_cd = EXCLUDED.emd_cd,
+                        gro_flo_co = EXCLUDED.gro_flo_co, li_cd = EXCLUDED.li_cd, lnbr_mnnm = EXCLUDED.lnbr_mnnm,
+                        lnbr_slno = EXCLUDED.lnbr_slno, mntn_yn = EXCLUDED.mntn_yn, mvmn_de = EXCLUDED.mvmn_de,
+                        mvmn_resn = EXCLUDED.mvmn_resn, mvm_res_cd = EXCLUDED.mvm_res_cd, ntfc_de = EXCLUDED.ntfc_de,
+                        opert_de = EXCLUDED.opert_de, pos_bul_nm = EXCLUDED.pos_bul_nm, rds_man_no = EXCLUDED.rds_man_no,
+                        rds_sig_cd = EXCLUDED.rds_sig_cd, und_flo_co = EXCLUDED.und_flo_co, geom = EXCLUDED.geom
                 )
-                INSERT INTO public.ti_sgco_rnadr_mst
-                    (adr_mng_no, sig_cd, rn_cd, buld_se_cd, buld_mnnm,
-                     buld_slno, bul_man_no, eqb_man_sn, effect_de, bul_eng_nm, geom)
-                SELECT adr_mng_no, :sigCd, :rnCd, :buldSeCd, :buldMnnm,
-                    :buldSlno, CASE WHEN :eqbManSn > 0 THEN 0 ELSE :bulManNo END,
-                    :eqbManSn, :ntfcDe, :bulEngNm, geom FROM building
-                ON CONFLICT (adr_mng_no) DO UPDATE SET
-                    sig_cd = EXCLUDED.sig_cd, rn_cd = EXCLUDED.rn_cd,
-                    buld_se_cd = EXCLUDED.buld_se_cd, buld_mnnm = EXCLUDED.buld_mnnm,
-                    buld_slno = EXCLUDED.buld_slno, bul_man_no = EXCLUDED.bul_man_no,
-                    eqb_man_sn = EXCLUDED.eqb_man_sn, effect_de = EXCLUDED.effect_de,
-                    bul_eng_nm = EXCLUDED.bul_eng_nm,
-                    geom = EXCLUDED.geom
+                    INSERT INTO public.ti_sgco_rnadr_mst
+                        (adr_mng_no, sig_cd, rn_cd, buld_se_cd, buld_mnnm,
+                        buld_slno, bul_man_no, eqb_man_sn, bdtyp_cd, bd_mgt_sn,
+                        bsi_int_sn, bsi_zon_no, buld_nm, buld_nm_dc, bul_dpn_se,
+                        bul_eng_nm, emd_cd, gro_flo_co, li_cd, lnbr_mnnm,
+                        lnbr_slno, mntn_yn, mvmn_de, mvmn_resn, mvm_res_cd,
+                        ntfc_de, opert_de, pos_bul_nm, rds_man_no, rds_sig_cd,
+                        und_flo_co, effect_de, geom)
+                    SELECT adr_mng_no, :sigCd, :rnCd, :buldSeCd, :buldMnnm,
+                        :buldSlno, CASE WHEN :eqbManSn > 0 THEN 0 ELSE :bulManNo END, :eqbManSn, :bdtypCd, :bdMgtSn,
+                        :bsiIntSn, :bsiZonNo, :buldNm, :buldNmDc, :bulDpnSe,
+                        :bulEngNm, :emdCd, :groFloCo, :liCd, :lnbrMnnm,
+                        :lnbrSlno, :mntnYn, :mvmnDe, :mvmnResn, :mvmResCd,
+                        :ntfcDe, :opertDe, :posBulNm, :rdsManNo, :rdsSigCd,
+                        :undFloCo, :ntfcDe, geom
+                    FROM building WHERE true
+                    ON CONFLICT (adr_mng_no) DO UPDATE SET
+                        sig_cd = EXCLUDED.sig_cd, rn_cd = EXCLUDED.rn_cd, buld_se_cd = EXCLUDED.buld_se_cd,
+                        buld_mnnm = EXCLUDED.buld_mnnm, buld_slno = EXCLUDED.buld_slno, bul_man_no = EXCLUDED.bul_man_no,
+                        eqb_man_sn = EXCLUDED.eqb_man_sn, bdtyp_cd = EXCLUDED.bdtyp_cd, bd_mgt_sn = EXCLUDED.bd_mgt_sn,
+                        bsi_int_sn = EXCLUDED.bsi_int_sn, bsi_zon_no = EXCLUDED.bsi_zon_no, buld_nm = EXCLUDED.buld_nm,
+                        buld_nm_dc = EXCLUDED.buld_nm_dc, bul_dpn_se = EXCLUDED.bul_dpn_se, bul_eng_nm = EXCLUDED.bul_eng_nm,
+                        emd_cd = EXCLUDED.emd_cd, gro_flo_co = EXCLUDED.gro_flo_co, li_cd = EXCLUDED.li_cd,
+                        lnbr_mnnm = EXCLUDED.lnbr_mnnm, lnbr_slno = EXCLUDED.lnbr_slno, mntn_yn = EXCLUDED.mntn_yn,
+                        mvmn_de = EXCLUDED.mvmn_de, mvmn_resn = EXCLUDED.mvmn_resn, mvm_res_cd = EXCLUDED.mvm_res_cd,
+                        ntfc_de = EXCLUDED.ntfc_de, opert_de = EXCLUDED.opert_de, pos_bul_nm = EXCLUDED.pos_bul_nm,
+                        rds_man_no = EXCLUDED.rds_man_no, rds_sig_cd = EXCLUDED.rds_sig_cd, und_flo_co = EXCLUDED.und_flo_co,
+                        effect_de = EXCLUDED.effect_de, geom = EXCLUDED.geom
                 """;
 
         AddressLinkageType type = AddressLinkageType.valueOf(source.name().replaceFirst("TL_", "TI_"));
