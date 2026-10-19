@@ -30,9 +30,9 @@ public class AddrScheduler {
     
     private final AddressLinkageService addressLinkageService;
 
-    // 로컬 테스트: 매일 오전 10시 43분 24초 (테스트 후 오전 6시로 복구)
+    // 매일 낮 12시 (한국 시간)
     @Scheduled(
-        cron = "${address.linkage.scheduler.cron:24 43 10 * * *}",
+        cron = "${address.linkage.scheduler.cron:0 0 12 * * *}",
         zone = "Asia/Seoul"
     )
     @BatchHistory(type = BatchHistoryType.SCHEDULER, value = "주소 변동분 다운로드 및 적재 요청")
