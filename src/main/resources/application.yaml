@@ -12,10 +12,11 @@ data-go:
   url : https://apis.data.go.kr/1741000/general_restaurants
   apiKey: ${DATA_GO_API_KEY}
 
+
 address:
   linkage:
     approval-key: ${ADDRESS_LINK_APPROVAL_KEY}
-    download-directory: /Volumes/Public/address-update
+    download-directory: ${ADDRESS.DOWNLOAD_DIRECTORY:/Volumes/Public/address-update}
 
 
 spring:
