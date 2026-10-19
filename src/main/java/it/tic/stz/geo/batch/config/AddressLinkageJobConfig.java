@@ -17,6 +17,7 @@
 package it.tic.stz.geo.batch.config;
 
 
+import it.tic.stz.geo.batch.listener.AddrCacheListener;
 import it.tic.stz.geo.batch.partitioner.AddressLinkagePartitioner;
 import it.tic.stz.geo.batch.config.reader.GeoItemReader;
 import it.tic.stz.geo.common.util.StzMap;
@@ -53,8 +54,10 @@ public class AddressLinkageJobConfig {
     
     
     @Bean(LINKAGE_JOB_KEY)
-    public Job linkageJob(@Qualifier(LINKAGE_STEP_MASTER_KEY) Step linkageStepMaster, @Qualifier("linkageTextMasterStep") Step linkageTextMasterStep) {
+    public Job linkageJob(@Qualifier(LINKAGE_STEP_MASTER_KEY) Step linkageStepMaster,
+                          @Qualifier("linkageTextMasterStep") Step linkageTextMasterStep, @Qualifier("addrCacheListener") AddrCacheListener listener) {
         return new JobBuilder(LINKAGE_JOB_KEY,jobRepository)
+                .listener(listener)
                 .start(linkageStepMaster)
                 .next(linkageTextMasterStep)
                 .build();

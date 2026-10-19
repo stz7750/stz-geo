@@ -15,6 +15,7 @@ services:
       SPRING_DATASOURCE_USERNAME: stz
       SPRING_DATASOURCE_PASSWORD: ${SPRING_DATASOURCE_PASSWORD}
       SPRING_BATCH_JDBC_INITIALIZE_SCHEMA: never
+      ADDRESS_LINK_APPROVAL_KEY: ${ADDRESS_LINK_APPROVAL_KEY}
     volumes:
       - /share/Public:/Volumes/Public
     networks:
