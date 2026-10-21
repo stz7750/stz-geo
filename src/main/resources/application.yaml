@@ -41,6 +41,20 @@ logging:
   level:
     root: info
 
+management:
+  endpoints:
+    web:
+      exposure:
+        include: prometheus
+      discovery:
+        enabled: false
+    jmx:
+      exposure:
+        exclude: '*'
+  metrics:
+    tags:
+      application: ${spring.application.name}
+
 
 springdoc:
   paths-to-match: /geo/**
