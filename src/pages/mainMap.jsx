@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import LanguageSelect from '@/components/LanguageSelect';
 import { useState } from 'react';
@@ -49,6 +50,9 @@ function MainMap() {
 					{sidebarOpen ? <ChevronLeft /> : <ChevronRight />}
 				</Button>
 				<header className="hidden min-h-10 shrink-0 flex-wrap items-center justify-end gap-3 md:flex">
+					<Button asChild variant="outline">
+						<Link to="/batch-history">배치 이력</Link>
+					</Button>
 					<LanguageSelect />
 					<ThemeSwitch theme={theme} setTheme={setTheme} />
 				</header>

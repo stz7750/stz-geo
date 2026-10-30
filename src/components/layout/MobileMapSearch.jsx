@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowRight, List, LoaderCircle, Search, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -53,7 +54,10 @@ export default function MobileMapSearch({ query, setQuery, results, status, page
 						{status === 'loading' ? <LoaderCircle className="animate-spin motion-reduce:animate-none" /> : <Search />}
 					</Button>
 				</form>
-				<div className="flex items-start justify-end gap-2">
+				<div className="flex flex-wrap items-start justify-end gap-2">
+					<Button asChild variant="outline" className="pointer-events-auto">
+						<Link to="/batch-history">배치 이력</Link>
+					</Button>
 					<div className="pointer-events-auto rounded-md shadow-md">
 						<LanguageSelect />
 					</div>

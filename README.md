@@ -35,7 +35,7 @@ yarn install
 - [components](/src/components) : 공통 사용 ui 및 전체 화면 레이아웃 등
 - [hooks](/src/hooks) : React Custom hooks
 - [pages](/src/pages) : 사용자 페이지
-- [routes](/src/routes) : 페이지 라우터 지정. 현재 `/` 경로에서 지도 페이지를 표시하며, profile에 따른 분기는 아직 구현되어 있지 않습니다.
+- [routes](/src/routes) : 페이지 라우터 지정. 현재 `/` 경로에서 지도 페이지, `/batch-history`에서 배치 이력 페이지를 표시하며, profile에 따른 분기는 아직 구현되어 있지 않습니다.
 - [services](/src/services) : API 연동 코드 (주소 검색: `GET /geo/address`, `search`·`page`·`size` 전달) 
 - [store](/src/store) : Zustand 전역 상태 관리 코드 (`map/useMapStore.js`에서 지도 객체 공유)
 - [utils](/src/utils) : ts 또는 js helper method 
@@ -109,3 +109,7 @@ yarn build
 귀하의 멋진 프론트엔드 개발을 응원합니다.
 
 ![개발의신](https://stz-nas.myqnapcloud.com/assets/images/mainIcon.svg)
+
+## 배치 이력 조회
+
+지도 화면의 **배치 이력** 버튼 또는 `/gis/batch-history`로 접근합니다. `GET /common/btch`에 선택한 `type`, `status`를 전달하고 최신 반환 시각순으로 표시합니다. 목록은 브라우저에서 20건씩 나누어 표시하며 API는 전체 조회 결과를 반환합니다. `RETURNED`는 메서드 정상 반환이며 Job 완료를 의미하지 않습니다.
