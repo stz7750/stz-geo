@@ -47,33 +47,36 @@ public class ReadShp {
     @Test
     void readShpData() throws IOException {
         //File shp = new File("/Users/stz/Downloads/AL_D010_11_20260809/AL_D010_11_20260809.shp");
-        ShpFiles shpfiles = new ShpFiles("/Users/stz/Downloads/AL_D010_11_20260809/AL_D010_11_20260809.shp");
-        GeometryFactory geometryFactory = new GeometryFactory();
-        ShapefileReader r = new ShapefileReader(shpfiles, true, false, geometryFactory);
-        DbaseFileReader d = new DbaseFileReader(shpfiles, false, Charset.forName("EUC-KR"));
-        DbaseFileHeader header = d.getHeader();
-        int numFields = header.getNumFields();
-        for (int i = 0; i < numFields; i++) {
-            log.info("field[{}] = {} ({})", i, header.getFieldName(i), header.getFieldClass(i).getSimpleName());
+        File shpfile = new File("/Users/stz/Downloads/AL_D010_11_20260809/AL_D010_11_20260809.shp");
+        ShpFiles shpfiles = new ShpFiles(shpfile);
+        if (shpfile.isFile()) {
+            GeometryFactory geometryFactory = new GeometryFactory();
+            ShapefileReader r = new ShapefileReader(shpfiles, true, false, geometryFactory);
+            DbaseFileReader d = new DbaseFileReader(shpfiles, false, Charset.forName("EUC-KR"));
+            DbaseFileHeader header = d.getHeader();
+            int numFields = header.getNumFields();
+            for (int i = 0; i < numFields; i++) {
+                log.info("field[{}] = {} ({})", i, header.getFieldName(i), header.getFieldClass(i).getSimpleName());
+            }
+
+            // 도형 + 속성 나란히 읽기
+            while (r.hasNext() && d.hasNext()) {
+                Record record = r.nextRecord();
+                Object[] attrs = d.readEntry();   // 이 행의 속성값들
+            
+                Geometry shape = (Geometry) record.shape();
+                Point centroid = shape.getCentroid();
+            
+                log.info("PNU : {}", attrs[1]);           // A2 고유번호 (인덱스는 헤더 출력 보고 확정)
+                log.info("법정동명 : {}", attrs[3]);       // A4
+                log.info("지번 : {}", attrs[4]);           // A5
+                log.info("X : {}, Y : {}", centroid.getX(), centroid.getY());
+                log.info("----------");
+            }
+
+            d.close();
+            r.close();
         }
-        
-        // 도형 + 속성 나란히 읽기
-        while (r.hasNext() && d.hasNext()) {
-            Record record = r.nextRecord();
-            Object[] attrs = d.readEntry();   // 이 행의 속성값들
-        
-            Geometry shape = (Geometry) record.shape();
-            Point centroid = shape.getCentroid();
-        
-            log.info("PNU : {}", attrs[1]);           // A2 고유번호 (인덱스는 헤더 출력 보고 확정)
-            log.info("법정동명 : {}", attrs[3]);       // A4
-            log.info("지번 : {}", attrs[4]);           // A5
-            log.info("X : {}, Y : {}", centroid.getX(), centroid.getY());
-            log.info("----------");
-        }
-        
-        d.close();
-        r.close();
         //Map<String, Object> params = new HashMap<>();
         //params.put("url", shp.toURI().toURL());
         //params.put("charset", "EUC-KR");
