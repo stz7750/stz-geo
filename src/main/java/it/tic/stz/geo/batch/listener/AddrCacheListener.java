@@ -32,7 +32,7 @@ import org.springframework.stereotype.Component;
 @Slf4j
 public class AddrCacheListener {
     
-    private final KafkaTemplate kafkaTemplate;
+    private final KafkaTemplate<String, String> kafkaTemplate;
     
     /*@AfterJob
     @CacheEvict(
