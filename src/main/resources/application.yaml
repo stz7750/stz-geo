@@ -1,4 +1,34 @@
+server:
+  port: 7750
+  forward-headers-strategy: framework
+  
+database:
+  type: postgresql
+  host: localhost
+  port : 25432
+  name : gis
+
+data-go:
+  url : https://apis.data.go.kr/1741000/general_restaurants
+  apiKey: ${DATA_GO_API_KEY}
+
+
+address:
+  linkage:
+    approval-key: ${ADDRESS_LINK_APPROVAL_KEY}
+    download-directory: ${ADDRESS.DOWNLOAD_DIRECTORY:/Volumes/Public/address-update}
+
+
 spring:
+  kafka:
+    bootstrap-servers:
+      - ${SPRING_KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
   jpa:
     hibernate:
       ddl-auto: update
@@ -6,13 +36,45 @@ spring:
   datasource:
     username: stz
     password: ${SPRING_DATASOURCE_PASSWORD}
-    url: jdbc:postgresql://localhost:15432/gis
+    url: ${SPRING_DATASOURCE_URL:jdbc:${database.type}://${database.host}:${database.port}/${database.name}}
     driver-class-name: org.postgresql.Driver
   application:
     name: stz-geo
   batch:
+    job:
+      enabled: false
     jdbc:
       initialize-schema: always
 
 logging:
-  level: info
+  level:
+    root: info
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: prometheus
+      discovery:
+        enabled: false
+    jmx:
+      exposure:
+        exclude: '*'
+  metrics:
+    tags:
+      application: ${spring.application.name}
+
+
+springdoc:
+  paths-to-match: /geo/**
+  packages-to-scan: it.tic.stz.geo.web
+  swagger-ui:
+    path: /swagger-ui.html
+    tags-sorter: alpha
+    operations-sorter: alpha
+    doc-expansion: none
+    filter: true
+    display-request-duration: true
+    syntax-highlight:
+      activated: true
+      theme: nord
