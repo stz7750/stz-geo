@@ -1,18 +1,11 @@
 pipeline {
     agent any
-    
-    stages {
-        stage('TEST') {
-            steps {
-                echo "Hello, World!"
-            }
-        }
-        stage('Checkout') {
-            steps {
-                checkout scm
-            }
-        }
 
+    options {
+        disableConcurrentBuilds()
+    }
+
+    stages {
         stage('Build') {
             steps {
                 sh 'sh gradlew clean bootJar --no-daemon'
@@ -21,8 +14,17 @@ pipeline {
 
         stage('Deploy') {
             steps {
-                sh 'docker compose -p stz-geo -f docker-compose.yaml up -d --build'
+                sh '''
+                    docker compose -p stz-geo -f docker-compose.yaml build --pull
+                    docker compose -p stz-geo -f docker-compose.yaml up -d --no-build --wait --wait-timeout 120
+                '''
             }
+        }
+    }
+
+    post {
+        success {
+            sh 'docker image prune -f'
         }
     }
 }
