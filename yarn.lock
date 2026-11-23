@@ -4191,6 +4191,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"ky@npm:^2.2.0":
+  version: 2.2.0
+  resolution: "ky@npm:2.2.0"
+  checksum: 10c0/084eebe1d6cc715ac675cf6c2395827447a780ddf610cec32ae5381abc35b48aba75f7f3ad081673905e17355a45d6c0e011f777699becd86377a03bad65fc83
+  languageName: node
+  linkType: hard
+
 "lerc@npm:^3.0.0":
   version: 3.0.0
   resolution: "lerc@npm:3.0.0"
@@ -5276,6 +5283,15 @@ __metadata:
   languageName: node
   linkType: hard
 
+"react-icons@npm:^5.7.0":
+  version: 5.7.0
+  resolution: "react-icons@npm:5.7.0"
+  peerDependencies:
+    react: "*"
+  checksum: 10c0/cc5ae92e61ef9d8fc83cb3f3ac2710deab9174c5831bdaf2a94b099acfc91074a60d4b3adfd3165dcb9b21799ca6c760b3f4f6596d75198c1ed2ea44240818c8
+  languageName: node
+  linkType: hard
+
 "react-remove-scroll-bar@npm:^2.3.7":
   version: 2.3.8
   resolution: "react-remove-scroll-bar@npm:2.3.8"
@@ -5842,6 +5858,7 @@ __metadata:
     eslint-plugin-react-refresh: "npm:^0.5.6"
     globals: "npm:^17.12.0"
     i18next: "npm:^26.4.4"
+    ky: "npm:^2.2.0"
     lucide-react: "npm:^1.56.0"
     ol: "npm:^10.11.0"
     prettier: "npm:^3.9.10"
@@ -5849,9 +5866,11 @@ __metadata:
     react: "npm:^19.2.8"
     react-dom: "npm:^19.2.8"
     react-i18next: "npm:^17.0.16"
+    react-icons: "npm:^5.7.0"
     react-router-dom: "npm:^7.18.4"
     react-toastify: "npm:^11.1.0"
     shadcn: "npm:^4.21.4"
+    stzutil-js: "npm:1.0.18"
     tailwind-merge: "npm:^3.7.0"
     tailwindcss: "npm:^4.3.3"
     tw-animate-css: "npm:^1.4.0"
@@ -5859,6 +5878,13 @@ __metadata:
     zustand: "npm:^5.0.15"
   languageName: unknown
   linkType: soft
+
+"stzutil-js@npm:1.0.18":
+  version: 1.0.18
+  resolution: "stzutil-js@npm:1.0.18"
+  checksum: 10c0/fc8fc552dd14da9ab8ec2bd7d776a25c9ee0cd024fa43e0c31efd94690088a1bf9b961912f09b284340d29c24ba5711cabfc616c525a5a195b8d100b86a1d3c9
+  languageName: node
+  linkType: hard
 
 "systeminformation@npm:^5.22.11":
   version: 5.33.15

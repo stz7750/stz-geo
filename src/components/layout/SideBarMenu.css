@@ -1,0 +1,195 @@
+.atlas-sidebar-drawer {
+	--sidebar-highlight: #047857;
+	--sidebar-highlight-bg: #ecfdf5;
+}
+
+.dark .atlas-sidebar-drawer {
+	--sidebar-highlight: #6ee7b7;
+	--sidebar-highlight-bg: #102b24;
+}
+
+.atlas-sidebar-drawer .sidebar {
+	position: relative;
+	display: flex;
+	height: 100%;
+	flex-direction: column;
+	overflow: hidden;
+	border: 1px solid var(--border);
+	border-radius: 1rem;
+	background: color-mix(in oklab, var(--card) 68%, transparent);
+	backdrop-filter: blur(10px);
+	-webkit-backdrop-filter: blur(3px);
+	color: var(--card-foreground);
+	box-shadow: 0 4px 16px rgb(0 0 0 / 9%);
+}
+
+.atlas-sidebar-drawer .sidebar-title {
+	display: flex;
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: space-between;
+	margin-inline: 1rem;
+	padding-block: 1rem;
+	border-bottom: 1px solid var(--border);
+}
+
+.atlas-sidebar-drawer .sidebar-title h1 {
+	flex: 1;
+}
+
+.atlas-sidebar-drawer .sidebar-title img {
+	display: block;
+	width: 2.5rem;
+	height: 2.5rem;
+	margin-inline: auto;
+	content: url('../assets/images/mainIcon.png');
+}
+
+.atlas-sidebar-drawer .sidebar-title > div {
+	display: grid;
+	height: 2rem;
+	place-items: center;
+	border-radius: 0.625rem;
+	background: var(--muted);
+}
+
+.atlas-sidebar-drawer .sidebar.fixed .sidebar-title > div {
+	background: var(--sidebar-highlight-bg);
+}
+
+.atlas-sidebar-drawer .sidebar.fixed .sidebar-title > div > svg {
+	color: var(--sidebar-highlight) !important;
+}
+
+.atlas-sidebar-drawer .sidebar-menu {
+	min-height: 0;
+	flex: 1;
+	overflow-y: auto;
+	padding: 1rem;
+}
+
+.atlas-sidebar-drawer .sidebar-menu ul {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.atlas-sidebar-drawer .sidebar-menu > ul > .menu-item {
+	overflow: hidden;
+	border: 1px solid var(--border);
+	border-radius: 0.875rem;
+	background: var(--muted);
+}
+
+.atlas-sidebar-drawer .sidebar-menu > ul > .menu-item + .menu-item {
+	margin-top: 0.75rem;
+}
+
+.atlas-sidebar-drawer .sidebar-menu > ul > .menu-item:nth-last-child(2) {
+	border-bottom: 0;
+	border-bottom-right-radius: 0;
+	border-bottom-left-radius: 0;
+}
+
+.atlas-sidebar-drawer .sidebar-menu > ul > .menu-item:last-child {
+	margin-top: 0;
+	border-top-left-radius: 0;
+	border-top-right-radius: 0;
+}
+
+.atlas-sidebar-drawer .menu-header,
+.atlas-sidebar-drawer .submenu-header {
+	display: flex;
+	min-height: 3rem;
+	align-items: center;
+	gap: 0.625rem;
+	padding-inline: 0.875rem;
+	font-size: 0.875rem;
+	font-weight: 500;
+	cursor: pointer;
+}
+
+.atlas-sidebar-drawer .menu-header.border-top {
+	border: 0;
+}
+
+.atlas-sidebar-drawer .menu-header:hover,
+.atlas-sidebar-drawer .submenu-header:hover {
+	background: color-mix(in oklab, var(--card) 50%, var(--border));
+}
+
+.atlas-sidebar-drawer .menu-item:has(> .submenu.open) > .menu-header {
+	background: var(--sidebar-highlight-bg);
+	color: var(--sidebar-highlight);
+}
+
+.atlas-sidebar-drawer .menu-header img,
+.atlas-sidebar-drawer .submenu-header img,
+.atlas-sidebar-drawer .submenu-header svg {
+	width: 1rem;
+	height: 1rem;
+	flex-shrink: 0;
+}
+
+.atlas-sidebar-drawer .menu-header .icon,
+.atlas-sidebar-drawer .submenu-header > svg {
+	color: var(--muted-foreground);
+}
+
+.atlas-sidebar-drawer .toggle-icon {
+	margin-left: auto;
+	font-size: 0.75rem;
+}
+
+.atlas-sidebar-drawer .submenu:not(.open) {
+	display: none;
+}
+
+.atlas-sidebar-drawer .submenu.open {
+	border-top: 1px solid var(--border);
+	background: var(--card);
+}
+
+.atlas-sidebar-drawer .submenu-item + .submenu-item {
+	border-top: 1px solid var(--border);
+}
+
+.atlas-sidebar-drawer .submenu-header {
+	position: relative;
+	min-height: 100%;
+	padding-left: 1.25rem;
+}
+
+.atlas-sidebar-drawer .menu-link {
+	flex: 1;
+	color: inherit;
+	text-decoration: none;
+}
+
+.atlas-sidebar-drawer .menu-link::after {
+	position: absolute;
+	inset: 0;
+	content: '';
+}
+
+.atlas-sidebar-drawer .submenu-header:focus-within {
+	outline: 2px solid var(--sidebar-highlight);
+	outline-offset: -2px;
+}
+
+@media (min-width: 768px) {
+	.atlas-desktop-search {
+		transition: left 180ms ease;
+	}
+
+	body:has(.atlas-sidebar-drawer) .atlas-desktop-search {
+		left: calc(15px + 18rem + 0.75rem);
+		max-width: calc(100% - 18rem - 42px);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.atlas-desktop-search {
+		transition: none;
+	}
+}

@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import SideBarMenu from '@/components/layout/SideBarMenu';
 import { useTranslation } from 'react-i18next';
 import { ArrowRight, List, LoaderCircle, Search, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -8,7 +9,19 @@ import AddressResults from '@/components/AddressResults';
 import LanguageSelect from '@/components/LanguageSelect';
 import ThemeSwitch from '@/components/ThemeSwitch';
 
-export default function MobileMapSearch({ query, setQuery, results, status, page, search, selected, onSelect, onSearch, theme, setTheme }) {
+export default function MobileMapSearch({
+	query,
+	setQuery,
+	results,
+	status,
+	page,
+	search,
+	selected,
+	onSelect,
+	onSearch,
+	theme,
+	setTheme,
+}) {
 	const { t } = useTranslation();
 	const [resultsOpen, setResultsOpen] = useState(false);
 	const inputRef = useRef(null);
@@ -28,32 +41,40 @@ export default function MobileMapSearch({ query, setQuery, results, status, page
 	return (
 		<div className="pointer-events-none absolute inset-0 z-20 md:hidden">
 			<div className="absolute inset-x-4 top-[max(16px,env(safe-area-inset-top))] flex flex-col gap-3">
-				<form
-					onSubmit={submit}
-					className="pointer-events-auto flex items-center gap-2 rounded-full border bg-card p-2 pl-4 text-card-foreground shadow-lg"
-					role="search"
-					aria-label={t('search.title')}
-				>
-					<img src="https://stz-nas.myqnapcloud.com/assets/images/mainIcon.svg" className="size-7 shrink-0" alt="" />
-					<Input
-						ref={inputRef}
-						type="search"
-						value={query}
-						onChange={event => setQuery(event.target.value)}
-						aria-label={t('search.inputLabel')}
-						placeholder={t('search.placeholder')}
-						className="h-11 min-w-0 border-0 bg-transparent px-1 text-base shadow-none focus-visible:ring-0 dark:bg-transparent"
-					/>
-					<Button
-						type="submit"
-						size="icon-lg"
-						className="size-11 shrink-0 rounded-full"
+				<div className="flex items-center gap-2">
+					<div className="pointer-events-auto">
+						<SideBarMenu theme={theme} setTheme={setTheme} />
+					</div>
+					<form
+						onSubmit={submit}
+						className="pointer-events-auto flex h-14 min-w-0 flex-1 items-center gap-2 rounded-full border bg-card py-1 pr-1 pl-4 text-card-foreground shadow-lg"
+						role="search"
 						aria-label={t('search.title')}
-						disabled={!query.trim() || status === 'loading'}
 					>
-						{status === 'loading' ? <LoaderCircle className="animate-spin motion-reduce:animate-none" /> : <Search />}
-					</Button>
-				</form>
+						<Input
+							ref={inputRef}
+							type="search"
+							value={query}
+							onChange={event => setQuery(event.target.value)}
+							aria-label={t('search.inputLabel')}
+							placeholder={t('search.placeholder')}
+							className="h-11 min-w-0 border-0 bg-transparent px-1 text-base shadow-none focus-visible:ring-0 dark:bg-transparent"
+						/>
+						<Button
+							type="submit"
+							size="icon-lg"
+							className="size-11 shrink-0 rounded-full"
+							aria-label={t('search.title')}
+							disabled={!query.trim() || status === 'loading'}
+						>
+							{status === 'loading' ? (
+								<LoaderCircle className="animate-spin motion-reduce:animate-none" />
+							) : (
+								<Search />
+							)}
+						</Button>
+					</form>
+				</div>
 				<div className="flex flex-wrap items-start justify-end gap-2">
 					<Button asChild variant="outline" className="pointer-events-auto">
 						<Link to="/batch-history">배치 이력</Link>
@@ -85,7 +106,14 @@ export default function MobileMapSearch({ query, setQuery, results, status, page
 						</Button>
 					</header>
 					<div className="min-h-0 overflow-y-auto overscroll-contain px-5 pb-[max(20px,env(safe-area-inset-bottom))]">
-						<AddressResults results={results} status={status} page={page} search={search} selected={selected} onSelect={select} />
+						<AddressResults
+							results={results}
+							status={status}
+							page={page}
+							search={search}
+							selected={selected}
+							onSelect={select}
+						/>
 					</div>
 				</section>
 			) : (
