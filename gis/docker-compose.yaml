@@ -1,0 +1,28 @@
+services:
+  gis:
+    image: stz-geo
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: stz-geo
+    restart: unless-stopped
+    stop_grace_period: 60s
+    ports:
+      - "7750:7750"
+    environment:
+      ADDRESS.DOWNLOAD_DIRECTORY: /share/Public/address-update
+      TZ: Asia/Seoul
+      SPRING_DATASOURCE_URL: jdbc:postgresql://stz-postgres:5432/gis
+      SPRING_DATASOURCE_USERNAME: stz
+      SPRING_DATASOURCE_PASSWORD: ${SPRING_DATASOURCE_PASSWORD}
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: stz-kafka:19092
+      SPRING_BATCH_JDBC_INITIALIZE_SCHEMA: never
+      ADDRESS_LINK_APPROVAL_KEY: ${ADDRESS_LINK_APPROVAL_KEY}
+    volumes:
+      - /share/Public:/share/Public
+    networks:
+      - stz-network
+
+networks:
+  stz-network:
+    external: true

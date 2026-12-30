@@ -1,0 +1,51 @@
+@host = http://localhost:8080
+@executionId = 7
+@filePath = /Users/stz/Downloads/AL_D010_11_20260809/AL_D010_11_20260809.shp
+
+### 서버 상태 확인
+GET {{host}}/geo/status
+
+### 시도별 SHP 파일 적재
+POST {{host}}/geo/update
+Content-Type: application/json
+
+{
+  "baseDirectory": "/Volumes/Public",
+  "requestDate": "20260909"
+}
+
+### 배치 중단 요청 (202는 접수이며, 실제 종료 상태는 DB에서 확인)
+# executionId는 JobInstance ID가 아닌 현재 JobExecution ID로 지정합니다.
+POST {{host}}/geo/jobs/{{executionId}}/stop
+Accept: application/json
+###
+
+POST http://localhost:7750/geo/road/update
+Content-Type: application/json
+
+{
+  "baseDirectory": "/Volumes/Public",
+  "requestDate": "20261008"
+}
+
+###
+POST http://localhost:7750/geo/linkage/import
+Content-Type: application/json
+
+{
+  "baseDirectory": "/Volumes/Public/address-baseline/20260930",
+  "requestDate": "20260930"
+}
+
+
+### 전체 등록 자료 다운로드 및 기준일별 배치 실행
+POST http://localhost:7750/geo/download
+Content-Type: application/json
+
+{
+  "fromDate": "20261014",
+  "toDate": "20261014"
+}
+
+### 배치 종료
+POST http://localhost:7750/geo/jobs/126/stop
